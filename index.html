@@ -1,185 +1,410 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1220">
-  <title>우리 반 숙제 체크</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263650;--text:#edf3ff;--muted:#9aabc4;--blue:#5795ff;--green:#35c98a;--red:#ff737d}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
-    .wrap{max-width:1050px;margin:auto;padding:24px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
-    h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
-    input,select,textarea,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 12px;background:#0e1829;color:var(--text)}
-    input,select,textarea{width:100%}textarea{min-height:80px;resize:vertical}button{cursor:pointer;background:var(--blue);border:0;color:#061326;font-weight:700}
-    button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#542832;color:#ffe6e8}
-    button:disabled{opacity:.5;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
-    .hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:var(--panel2);padding:14px;border-radius:12px}.stat strong{display:block;font-size:23px}
-    .homework{border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0;background:#0e1829}.homework-head{display:flex;justify-content:space-between;gap:10px;align-items:start}
-    .tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:20px;background:#20365a;color:#bcd5ff}.progress{height:8px;background:#263650;border-radius:20px;overflow:hidden;margin:10px 0}.progress>i{display:block;height:100%;background:var(--green)}
-    .check{display:flex;align-items:center;gap:8px;margin-top:12px}.check input{width:18px;height:18px;accent-color:var(--green)}
-    table{width:100%;border-collapse:collapse;min-width:480px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:center}th:first-child,td:first-child{text-align:left}
-    .table-wrap{overflow:auto}.ok{color:var(--green)}.no{color:var(--red)}.error{color:#ff9ba2;margin-top:10px}.small{font-size:13px}
-    @media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.wrap{padding:18px 12px 40px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 반 숙제 체크</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#000;
+  color:#fff;
+  font-family:Arial,"Noto Sans KR",sans-serif;
+}
+button,input,textarea{font:inherit}
+button{
+  background:#292929;color:white;border:1px solid #444;
+  border-radius:9px;padding:10px 15px;cursor:pointer;
+}
+button:hover{background:#3a3a3a}
+input,textarea{
+  width:100%;background:#111;color:white;
+  border:1px solid #444;border-radius:9px;
+  padding:12px;margin:6px 0 12px;
+}
+textarea{min-height:75px;resize:vertical}
+.hidden{display:none!important}
+.container{max-width:950px;margin:35px auto;padding:16px}
+h1{font-size:27px}
+h2{font-size:19px}
+.card{
+  background:#111;border:1px solid #292929;
+  border-radius:14px;padding:20px;margin:18px 0;
+}
+.muted{color:#999}
+.small{font-size:13px}
+.error{color:#ff5555;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.homework{
+  background:#171717;border:1px solid #333;
+  border-radius:12px;padding:16px;margin:12px 0;
+}
+.homework h3{margin:0 0 8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.done{color:#55d98a;font-weight:bold}
+.no{color:#ff6262;font-weight:bold}
+table{width:100%;border-collapse:collapse;min-width:400px}
+th,td{padding:12px 9px;border-bottom:1px solid #333;text-align:center}
+th:first-child,td:first-child{text-align:left}
+.table-wrap{overflow-x:auto}
+.tag{color:#aaa;font-size:12px}
+.progress{height:9px;background:#333;border-radius:20px;overflow:hidden;margin-top:10px}
+.bar{height:100%;width:0;background:#55d98a;transition:width .2s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){
+ .container{margin:12px auto;padding:12px}
+ .grid{grid-template-columns:1fr}
+ .top{align-items:flex-start}
+}
+</style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div><div class="tag">CHUNGDAHM · CLASS</div><h1>📚 우리 반 숙제 체크</h1><div class="muted small">모두의 숙제 진행 상황을 함께 확인해요.</div></div>
-    <button id="logoutBtn" class="secondary hidden">로그아웃</button>
-  </header>
+<div class="container">
 
-  <section id="loginView" class="card">
-    <h2>로그인</h2>
-    <div class="grid">
-      <label>이름<input id="loginName" autocomplete="username" placeholder="등록된 이름"></label>
-      <label>비밀번호<input id="loginPassword" type="password" autocomplete="current-password" placeholder="비밀번호"></label>
-    </div>
-    <button id="loginBtn" style="width:100%;margin-top:14px">로그인</button>
+  <section id="loginView" class="card" style="max-width:420px;margin:80px auto">
+    <h1>우리 반 숙제 체크</h1>
+    <p class="muted">이메일과 비밀번호로 로그인하세요.</p>
+    <label>이메일</label>
+    <input id="loginEmail" type="email" placeholder="이메일 입력">
+    <label>비밀번호</label>
+    <input id="loginPassword" type="password" placeholder="비밀번호 입력">
+    <button id="loginBtn" style="width:100%">로그인</button>
     <p id="loginError" class="error"></p>
-    <p class="muted small">계정은 선생님이 미리 등록해야 합니다. 비밀번호는 다른 친구와 공유하지 마세요.</p>
   </section>
 
   <main id="appView" class="hidden">
-    <div class="card">
-      <div class="row"><div><div class="muted small">로그인 계정</div><strong id="welcomeName">-</strong> <span id="roleTag" class="tag"></span></div><div style="text-align:right"><span class="muted small">전체 숙제 완료</span><strong id="overall">0%</strong></div></div>
-      <div class="progress"><i id="overallBar" style="width:0%"></i></div>
+    <div class="top">
+      <div>
+        <h1>우리 반 숙제 체크</h1>
+        <p class="muted">안녕하세요, <strong id="welcomeName"></strong>님</p>
+        <span id="roleTag" class="tag"></span>
+      </div>
+      <button id="logoutBtn">로그아웃</button>
     </div>
 
     <section id="teacherPanel" class="card hidden">
-      <h2>➕ 새 숙제 등록 (선생님 전용)</h2>
-      <div class="grid">
-        <label>과목<input id="subject" placeholder="예: 단어 / 문법 / 독해"></label>
-        <label>마감일<input id="dueDate" type="date"></label>
-      </div>
-      <label style="display:block;margin-top:12px">숙제 내용<textarea id="description" placeholder="숙제할 내용을 입력하세요."></textarea></label>
-      <button id="addHomework" style="margin-top:12px">숙제 등록</button>
+      <h2>숙제 등록</h2>
+      <label>숙제 이름</label>
+      <input id="subjectInput" placeholder="예: 영어 단어 20개">
+      <label>설명</label>
+      <textarea id="descriptionInput" placeholder="숙제 설명 (선택)"></textarea>
+      <label>마감일</label>
+      <input id="dueDateInput" type="date">
+      <button id="addHomeworkBtn">숙제 추가</button>
       <p id="teacherError" class="error"></p>
     </section>
 
     <section class="card">
-      <h2>📝 숙제 목록</h2>
-      <div id="homeworkList"><p class="muted">숙제를 불러오는 중...</p></div>
+      <h2>오늘의 숙제</h2>
+      <div id="homeworkList">
+        <p class="muted">숙제를 불러오는 중...</p>
+      </div>
     </section>
 
     <section class="card">
-      <h2>👥 우리 반 전체 현황</h2>
+      <h2>우리 반 전체 현황</h2>
       <p class="muted small">완료 여부는 반 전체에 공개됩니다.</p>
-      <div class="table-wrap"><table id="statusTable"></table></div>
+      <h2 id="overall">0%</h2>
+      <div class="progress"><div id="overallBar" class="bar"></div></div>
+      <div class="table-wrap" style="margin-top:18px">
+        <table id="statusTable"></table>
+      </div>
     </section>
   </main>
 </div>
 
 <script type="module">
-  // 1) Firebase Console에서 만든 웹 앱의 설정값으로 아래 내용을 바꾸세요.
-  const firebaseConfig = {
-    apiKey: "여기에_API_KEY",
-    authDomain: "여기에_PROJECT_ID.firebaseapp.com",
-    projectId: "여기에_PROJECT_ID",
-    appId: "여기에_APP_ID"
-  };
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-  import { getFirestore, collection, doc, getDoc, getDocs, query, where, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {
+ getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-  const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
-  const $ = id => document.getElementById(id);
-  let currentUser = null, profile = null, homeworkUnsub = null, completionUnsubs = [];
+import {
+ getFirestore,collection,doc,getDoc,getDocs,addDoc,
+ updateDoc,deleteDoc,onSnapshot,serverTimestamp,setDoc
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-  function showError(id, msg){ $(id).textContent = msg || ""; }
-  function clean(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-  function dateText(v){ return v || "마감일 없음"; }
+const firebaseConfig={
+ apiKey:"AIzaSyDj26eM3Owk8bJTAjzTz3ZRM1Wcc7B1-s",
+ authDomain:"homework-66fc0.firebaseapp.com",
+ projectId:"homework-66fc0",
+ storageBucket:"homework-66fc0.firebasestorage.app",
+ messagingSenderId:"18536770647",
+ appId:"1:18536770647:web:31d8f9a6b5523a88864712",
+ measurementId:"G-BW41Q7KJJH"
+};
 
-  $("loginBtn").onclick = async () => {
-    showError("loginError","");
-    const name = $("loginName").value.trim(), password = $("loginPassword").value;
-    if(!name || !password){ showError("loginError","이름과 비밀번호를 입력해 주세요."); return; }
-    try{
-      // members 컬렉션에는 선생님이 등록한 이름과 로그인 이메일이 들어 있습니다.
-      const q = query(collection(db,"members"), where("name","==",name));
-      const snap = await getDocs(q);
-      if(snap.empty) throw new Error("등록된 이름을 찾을 수 없습니다. 선생님께 계정 등록을 요청하세요.");
-      if(snap.size > 1) throw new Error("같은 이름이 두 명 이상입니다. 선생님께 계정 설정을 확인해 달라고 하세요.");
-      const email = snap.docs[0].data().email;
-      await signInWithEmailAndPassword(auth,email,password);
-    }catch(e){ showError("loginError", e.message || "로그인에 실패했습니다."); }
-  };
-  $("logoutBtn").onclick = () => signOut(auth);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
 
-  onAuthStateChanged(auth, async user => {
-    currentUser = user;
-    if(homeworkUnsub) homeworkUnsub();
-    completionUnsubs.forEach(fn=>fn()); completionUnsubs=[];
-    if(!user){ $("loginView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("logoutBtn").classList.add("hidden"); profile=null; return; }
-    const p = await getDoc(doc(db,"users",user.uid));
-    if(!p.exists()){ await signOut(auth); showError("loginError","계정 권한 정보가 없습니다. 선생님께 문의하세요."); return; }
-    profile = p.data();
-    $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
-    $("welcomeName").textContent = profile.name || "사용자";
-    $("roleTag").textContent = profile.role === "teacher" ? "선생님" : "학생";
-    $("teacherPanel").classList.toggle("hidden",profile.role !== "teacher");
-    listenHomeworks();
+let currentUser=null;
+let profile=null;
+let homeworkUnsub=null;
+let completionUnsubs=[];
+let homeworkItems=[];
+
+function showError(id,msg){
+ $(id).textContent=msg||"";
+}
+function clean(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function stopListeners(){
+ if(homeworkUnsub) homeworkUnsub();
+ completionUnsubs.forEach(fn=>fn());
+ completionUnsubs=[];
+}
+
+$("loginBtn").onclick=async()=>{
+ showError("loginError","");
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+ if(!email||!password){
+  showError("loginError","이메일과 비밀번호를 입력해 주세요.");
+  return;
+ }
+ $("loginBtn").disabled=true;
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(e){
+  showError("loginError","로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.");
+ }finally{
+  $("loginBtn").disabled=false;
+ }
+};
+
+$("loginPassword").addEventListener("keydown",e=>{
+ if(e.key==="Enter") $("loginBtn").click();
+});
+
+$("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ stopListeners();
+ currentUser=user;
+ if(!user){
+  profile=null;
+  $("appView").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  return;
+ }
+
+ try{
+  const p=await getDoc(doc(db,"users",user.uid));
+  if(!p.exists()){
+   await signOut(auth);
+   showError("loginError","계정 정보가 없습니다. 선생님께 문의하세요.");
+   return;
+  }
+
+  profile=p.data();
+  if(!["teacher","student"].includes(profile.role)){
+   await signOut(auth);
+   showError("loginError","계정 권한을 확인할 수 없습니다.");
+   return;
+  }
+
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("welcomeName").textContent=profile.name||"사용자";
+  $("roleTag").textContent=profile.role==="teacher"?"선생님":"학생";
+  $("teacherPanel").classList.toggle("hidden",profile.role!=="teacher");
+
+  listenHomeworks();
+ }catch(e){
+  await signOut(auth);
+  showError("loginError","계정 정보를 불러오지 못했습니다. 권한 설정을 확인하세요.");
+ }
+});
+
+function listenHomeworks(){
+ homeworkUnsub=onSnapshot(collection(db,"homeworks"),snap=>{
+  homeworkItems=snap.docs.map(d=>({id:d.id,...d.data()}));
+  homeworkItems.sort((a,b)=>(a.dueDate||"").localeCompare(b.dueDate||""));
+  renderHomeworks();
+  listenCompletions();
+ },error=>{
+  $("homeworkList").textContent="숙제를 불러오지 못했습니다. Firestore 규칙을 확인하세요.";
+ });
+}
+
+function listenCompletions(){
+ completionUnsubs.forEach(fn=>fn());
+ completionUnsubs=[];
+
+ const completionMap={};
+
+ homeworkItems.forEach(item=>{
+  const unsub=onSnapshot(
+   collection(db,"homeworks",item.id,"completions"),
+   snap=>{
+    completionMap[item.id]=new Set(snap.docs
+     .filter(d=>d.data().done===true).map(d=>d.id));
+    renderHomeworks();
+    renderStatus(completionMap);
+   }
+  );
+  completionUnsubs.push(unsub);
+ });
+
+ renderStatus(completionMap);
+}
+
+function renderHomeworks(){
+ const list=$("homeworkList");
+ if(!homeworkItems.length){
+  list.innerHTML='<p class="muted">등록된 숙제가 없습니다.</p>';
+  return;
+ }
+
+ list.innerHTML=homeworkItems.map(item=>{
+  const buttons=profile.role==="teacher"
+   ? `<div class="actions">
+      <button data-edit="${clean(item.id)}">수정</button>
+      <button data-delete="${clean(item.id)}">삭제</button>
+     </div>`
+   : `<div class="actions">
+      <button data-toggle="${clean(item.id)}">완료 상태 변경</button>
+     </div>`;
+
+  return `<article class="homework">
+   <h3>${clean(item.subject)}</h3>
+   <p>${clean(item.description||"")}</p>
+   <p class="muted small">마감일: ${clean(item.dueDate||"없음")}</p>
+   ${buttons}
+  </article>`;
+ }).join("");
+
+ list.querySelectorAll("[data-edit]").forEach(btn=>{
+  btn.onclick=()=>editHomework(btn.dataset.edit);
+ });
+ list.querySelectorAll("[data-delete]").forEach(btn=>{
+  btn.onclick=()=>removeHomework(btn.dataset.delete);
+ });
+ list.querySelectorAll("[data-toggle]").forEach(btn=>{
+  btn.onclick=()=>toggleCompletion(btn.dataset.toggle);
+ });
+}
+
+async function editHomework(id){
+ const item=homeworkItems.find(h=>h.id===id);
+ if(!item)return;
+ const subject=prompt("숙제 이름",item.subject);
+ if(subject===null)return;
+ if(!subject.trim())return alert("숙제 이름을 입력하세요.");
+ const description=prompt("숙제 설명",item.description||"");
+ if(description===null)return;
+ const dueDate=prompt("마감일 (YYYY-MM-DD)",item.dueDate||"");
+ if(dueDate===null)return;
+ try{
+  await updateDoc(doc(db,"homeworks",id),{
+   subject:subject.trim(),
+   description:description.trim(),
+   dueDate:dueDate.trim()
+  });
+ }catch(e){alert("수정에 실패했습니다.");}
+}
+
+async function removeHomework(id){
+ if(!confirm("이 숙제를 삭제할까요?"))return;
+ try{
+  await deleteDoc(doc(db,"homeworks",id));
+ }catch(e){alert("삭제에 실패했습니다.");}
+}
+
+async function toggleCompletion(id){
+ const ref=doc(db,"homeworks",id,"completions",currentUser.uid);
+ try{
+  const snap=await getDoc(ref);
+  if(snap.exists()&&snap.data().done===true){
+   await deleteDoc(ref);
+  }else{
+   await setDoc(ref,{done:true,updatedAt:serverTimestamp()});
+  }
+ }catch(e){
+  alert("완료 상태를 변경하지 못했습니다. 권한 설정을 확인하세요.");
+ }
+}
+
+$("addHomeworkBtn").onclick=async()=>{
+ showError("teacherError","");
+ const subject=$("subjectInput").value.trim();
+ const description=$("descriptionInput").value.trim();
+ const dueDate=$("dueDateInput").value;
+ if(!subject){
+  showError("teacherError","숙제 이름을 입력해 주세요.");
+  return;
+ }
+ try{
+  await addDoc(collection(db,"homeworks"),{
+   subject,description,dueDate,
+   createdAt:serverTimestamp(),
+   createdBy:currentUser.uid
+  });
+  $("subjectInput").value="";
+  $("descriptionInput").value="";
+  $("dueDateInput").value="";
+ }catch(e){
+  showError("teacherError","숙제 등록에 실패했습니다. 권한을 확인하세요.");
+ }
+};
+
+async function renderStatus(completionMap){
+ const table=$("statusTable");
+ try{
+  const snap=await getDocs(collection(db,"users"));
+  const members=snap.docs.map(d=>({
+   uid:d.id,...d.data()
+  })).filter(m=>["teacher","student"].includes(m.role));
+
+  if(!members.length){
+   table.innerHTML="<tr><td>등록된 사용자가 없습니다.</td></tr>";
+   return;
+  }
+
+  let html="<thead><tr><th>이름</th>";
+  homeworkItems.forEach(h=>{
+   html+=`<th>${clean(h.subject)}</th>`;
+  });
+  html+="</tr></thead><tbody>";
+
+  for(const member of members){
+   html+=`<tr><td>${clean(member.name)}
+   ${member.role==="teacher"?' <span class="tag">선생님</span>':""}</td>`;
+
+   homeworkItems.forEach(h=>{
+    const done=completionMap[h.id]?.has(member.uid)??false;
+    html+=`<td class="${done?"done":"no"}">${done?"완료":"미완료"}</td>`;
+   });
+   html+="</tr>";
+  }
+  table.innerHTML=html+"</tbody>";
+
+  const students=members.filter(m=>m.role==="student");
+  const total=homeworkItems.length*students.length;
+  let doneCount=0;
+
+  homeworkItems.forEach(h=>{
+   students.forEach(s=>{
+    if(completionMap[h.id]?.has(s.uid))doneCount++;
+   });
   });
 
-  function listenHomeworks(){
-    homeworkUnsub = onSnapshot(collection(db,"homeworks"), async snap => {
-      const items = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.dueDate||"").localeCompare(b.dueDate||""));
-      renderHomeworks(items);
-      await renderStatus(items);
-    }, e => $("homeworkList").textContent = "숙제를 불러오지 못했습니다: "+e.message);
-  }
-
-  $("addHomework").onclick = async () => {
-    showError("teacherError","");
-    const subject=$("subject").value.trim(), description=$("description").value.trim(), dueDate=$("dueDate").value;
-    if(!subject || !description){ showError("teacherError","과목과 숙제 내용을 입력해 주세요."); return; }
-    try{
-      await addDoc(collection(db,"homeworks"),{subject,description,dueDate,createdAt:serverTimestamp(),createdBy:currentUser.uid});
-      $("subject").value=""; $("description").value=""; $("dueDate").value="";
-    }catch(e){ showError("teacherError","등록 실패: "+e.message); }
-  };
-
-  async function getMembers(){
-    const s=await getDocs(collection(db,"users"));
-    return s.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ko"));
-  }
-  async function getDone(homeworkId){
-    const s=await getDocs(collection(db,"homeworks",homeworkId,"completions"));
-    return new Set(s.docs.filter(d=>d.data().done===true).map(d=>d.id));
-  }
-  function renderHomeworks(items){
-    const host=$("homeworkList");
-    if(!items.length){host.innerHTML='<p class="muted">등록된 숙제가 없습니다.</p>';return;}
-    host.innerHTML=items.map(h=>`
-      <article class="homework">
-        <div class="homework-head"><div><span class="tag">${clean(h.subject)}</span><h3 style="margin:8px 0 3px">${clean(h.description)}</h3><div class="muted small">마감: ${clean(dateText(h.dueDate))}</div></div>
-        ${profile.role==="teacher"?`<button class="danger small" data-delete="${h.id}">삭제</button>`:""}
-        </div>
-        <label class="check"><input type="checkbox" data-check="${h.id}"> <span>이 숙제 완료했어요</span></label>
-        <div class="muted small" id="count-${h.id}">완료 현황 불러오는 중...</div>
-      </article>`).join("");
-    items.forEach(async h=>{
-      const done=await getDone(h.id), box=document.querySelector(`[data-check="${h.id}"]`);
-      if(box){box.checked=done.has(currentUser.uid);box.onchange=async()=>{try{await updateDoc(doc(db,"homeworks",h.id,"completions",currentUser.uid),{done:box.checked,updatedAt:serverTimestamp()}).catch(async()=>{if(box.checked) await setDoc(doc(db,"homeworks",h.id,"completions",currentUser.uid),{done:true,updatedAt:serverTimestamp()});});}catch(e){box.checked=!box.checked;alert("저장 실패: "+e.message);}};}
-      const count=$("count-"+h.id); if(count) count.textContent=`완료 ${done.size}명 / ${await getMembersCount()}명`;
-    });
-    host.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(confirm("이 숙제를 삭제할까요?")) await deleteDoc(doc(db,"homeworks",b.dataset.delete));});
-  }
-  async function getMembersCount(){return (await getMembers()).length;}
-  async function renderStatus(items){
-    const members=await getMembers(), table=$("statusTable");
-    if(!members.length){table.innerHTML="<tr><td>등록된 학생이 없습니다.</td></tr>";return;}
-    const dones=await Promise.all(items.map(h=>getDone(h.id)));
-    let html="<thead><tr><th>이름</th>"+items.map(h=>`<th>${clean(h.subject)}</th>`).join("")+"</tr></thead><tbody>";
-    for(const m of members){html+=`<tr><td>${clean(m.name)}${m.role==="teacher"?' <span class="tag">선생님</span>':""}</td>`+dones.map(s=>`<td class="${s.has(m.uid)?"ok":"no"}">${s.has(m.uid)?"완료":"미완료"}</td>`).join("")+"</tr>";}
-    table.innerHTML=html+"</tbody>";
-    const total=items.length*members.filter(m=>m.role==="student").length;
-    const doneCount=dones.reduce((n,s)=>n+members.filter(m=>m.role==="student"&&s.has(m.uid)).length,0);
-    const pct=total?Math.round(doneCount/total*100):0;
-    $("overall").textContent=pct+"%"; $("overallBar").style.width=pct+"%";
-  }
+  const pct=total?Math.round(doneCount/total*100):0;
+  $("overall").textContent=pct+"%";
+  $("overallBar").style.width=pct+"%";
+ }catch(e){
+  table.innerHTML="<tr><td>현황을 불러오지 못했습니다.</td></tr>";
+ }
+}
 </script>
 </body>
 </html>
