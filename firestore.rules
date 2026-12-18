@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isTeacher() { return signedIn() && myProfile().role == "teacher"; }
+    function isStudent() { return signedIn() && myProfile().role == "student"; }
+
+    // Account lookup is used only to translate the typed name into its Firebase Auth email.
+    // Keep only display name, role, and login email here; never store passwords.
+    match /members/{memberId} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+
+    // Profiles are readable by classmates for the shared progress table.
+    // Only the teacher can create or change roles/profiles.
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isTeacher();
+    }
+
+    match /homeworks/{homeworkId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isTeacher();
+
+      match /completions/{studentUid} {
+        allow read: if signedIn();
+        allow create, update, delete: if isStudent() && request.auth.uid == studentUid;
+      }
+    }
+  }
+}
