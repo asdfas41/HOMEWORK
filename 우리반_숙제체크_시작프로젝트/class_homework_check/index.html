@@ -8,9 +8,7 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:#000;
-  color:#fff;
+  margin:0;background:#000;color:#fff;
   font-family:Arial,"Noto Sans KR",sans-serif;
 }
 button,input,textarea{font:inherit}
@@ -19,6 +17,7 @@ button{
   border-radius:9px;padding:10px 15px;cursor:pointer;
 }
 button:hover{background:#3a3a3a}
+button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea{
   width:100%;background:#111;color:white;
   border:1px solid #444;border-radius:9px;
@@ -53,6 +52,19 @@ th:first-child,td:first-child{text-align:left}
 .progress{height:9px;background:#333;border-radius:20px;overflow:hidden;margin-top:10px}
 .bar{height:100%;width:0;background:#55d98a;transition:width .2s}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* 비밀번호 보기/숨기기 */
+.password-row{
+  display:flex;align-items:center;gap:8px;
+}
+.password-row input{
+  flex:1;min-width:0;margin-bottom:12px;
+}
+.password-row button{
+  flex-shrink:0;margin-bottom:6px;
+  min-width:65px;
+}
+
 @media(max-width:600px){
  .container{margin:12px auto;padding:12px}
  .grid{grid-template-columns:1fr}
@@ -67,9 +79,13 @@ th:first-child,td:first-child{text-align:left}
     <h1>우리 반 숙제 체크</h1>
     <p class="muted">이메일과 비밀번호로 로그인하세요.</p>
     <label>이메일</label>
-    <input id="loginEmail" type="email" placeholder="이메일 입력">
+    <input id="loginEmail" type="email" placeholder="이메일 입력" autocomplete="username">
     <label>비밀번호</label>
-    <input id="loginPassword" type="password" placeholder="비밀번호 입력">
+    <div class="password-row">
+      <input id="loginPassword" type="password"
+        placeholder="비밀번호 입력" autocomplete="current-password">
+      <button type="button" id="togglePassword">보기</button>
+    </div>
     <button id="loginBtn" style="width:100%">로그인</button>
     <p id="loginError" class="error"></p>
   </section>
@@ -129,7 +145,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey:"AIzaSyDj26eM3Owk8bJTAjzTz3ZRM1Wcc7B1-s",
+ apiKey: "AIzaSyDj26eM3Owk8bJTAjDzTz3ZRM1Wcc7B1-s",
  authDomain:"homework-66fc0.firebaseapp.com",
  projectId:"homework-66fc0",
  storageBucket:"homework-66fc0.firebasestorage.app",
@@ -152,29 +168,43 @@ let homeworkItems=[];
 function showError(id,msg){
  $(id).textContent=msg||"";
 }
+
 function clean(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
 function stopListeners(){
  if(homeworkUnsub) homeworkUnsub();
+ homeworkUnsub=null;
  completionUnsubs.forEach(fn=>fn());
  completionUnsubs=[];
 }
+
+// 비밀번호 보기 / 숨기기
+$("togglePassword").onclick=()=>{
+ const input=$("loginPassword");
+ const visible=input.type==="password";
+ input.type=visible?"text":"password";
+ $("togglePassword").textContent=visible?"숨기기":"보기";
+};
 
 $("loginBtn").onclick=async()=>{
  showError("loginError","");
  const email=$("loginEmail").value.trim();
  const password=$("loginPassword").value;
+
  if(!email||!password){
   showError("loginError","이메일과 비밀번호를 입력해 주세요.");
   return;
  }
+
  $("loginBtn").disabled=true;
  try{
   await signInWithEmailAndPassword(auth,email,password);
  }catch(e){
+  console.error(e);
   showError("loginError","로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.");
  }finally{
   $("loginBtn").disabled=false;
@@ -190,6 +220,7 @@ $("logoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{
  stopListeners();
  currentUser=user;
+
  if(!user){
   profile=null;
   $("appView").classList.add("hidden");
@@ -199,6 +230,7 @@ onAuthStateChanged(auth,async user=>{
 
  try{
   const p=await getDoc(doc(db,"users",user.uid));
+
   if(!p.exists()){
    await signOut(auth);
    showError("loginError","계정 정보가 없습니다. 선생님께 문의하세요.");
@@ -206,6 +238,7 @@ onAuthStateChanged(auth,async user=>{
   }
 
   profile=p.data();
+
   if(!["teacher","student"].includes(profile.role)){
    await signOut(auth);
    showError("loginError","계정 권한을 확인할 수 없습니다.");
@@ -220,6 +253,7 @@ onAuthStateChanged(auth,async user=>{
 
   listenHomeworks();
  }catch(e){
+  console.error(e);
   await signOut(auth);
   showError("loginError","계정 정보를 불러오지 못했습니다. 권한 설정을 확인하세요.");
  }
@@ -232,6 +266,7 @@ function listenHomeworks(){
   renderHomeworks();
   listenCompletions();
  },error=>{
+  console.error(error);
   $("homeworkList").textContent="숙제를 불러오지 못했습니다. Firestore 규칙을 확인하세요.";
  });
 }
@@ -250,7 +285,8 @@ function listenCompletions(){
      .filter(d=>d.data().done===true).map(d=>d.id));
     renderHomeworks();
     renderStatus(completionMap);
-   }
+   },
+   error=>console.error("완료 현황 오류:",error)
   );
   completionUnsubs.push(unsub);
  });
@@ -260,6 +296,7 @@ function listenCompletions(){
 
 function renderHomeworks(){
  const list=$("homeworkList");
+
  if(!homeworkItems.length){
   list.innerHTML='<p class="muted">등록된 숙제가 없습니다.</p>';
   return;
@@ -286,9 +323,11 @@ function renderHomeworks(){
  list.querySelectorAll("[data-edit]").forEach(btn=>{
   btn.onclick=()=>editHomework(btn.dataset.edit);
  });
+
  list.querySelectorAll("[data-delete]").forEach(btn=>{
   btn.onclick=()=>removeHomework(btn.dataset.delete);
  });
+
  list.querySelectorAll("[data-toggle]").forEach(btn=>{
   btn.onclick=()=>toggleCompletion(btn.dataset.toggle);
  });
@@ -297,68 +336,88 @@ function renderHomeworks(){
 async function editHomework(id){
  const item=homeworkItems.find(h=>h.id===id);
  if(!item)return;
+
  const subject=prompt("숙제 이름",item.subject);
  if(subject===null)return;
  if(!subject.trim())return alert("숙제 이름을 입력하세요.");
+
  const description=prompt("숙제 설명",item.description||"");
  if(description===null)return;
+
  const dueDate=prompt("마감일 (YYYY-MM-DD)",item.dueDate||"");
  if(dueDate===null)return;
+
  try{
   await updateDoc(doc(db,"homeworks",id),{
    subject:subject.trim(),
    description:description.trim(),
    dueDate:dueDate.trim()
   });
- }catch(e){alert("수정에 실패했습니다.");}
+ }catch(e){
+  console.error(e);
+  alert("수정에 실패했습니다.");
+ }
 }
 
 async function removeHomework(id){
  if(!confirm("이 숙제를 삭제할까요?"))return;
+
  try{
   await deleteDoc(doc(db,"homeworks",id));
- }catch(e){alert("삭제에 실패했습니다.");}
+ }catch(e){
+  console.error(e);
+  alert("삭제에 실패했습니다.");
+ }
 }
 
 async function toggleCompletion(id){
  const ref=doc(db,"homeworks",id,"completions",currentUser.uid);
+
  try{
   const snap=await getDoc(ref);
+
   if(snap.exists()&&snap.data().done===true){
    await deleteDoc(ref);
   }else{
    await setDoc(ref,{done:true,updatedAt:serverTimestamp()});
   }
  }catch(e){
+  console.error(e);
   alert("완료 상태를 변경하지 못했습니다. 권한 설정을 확인하세요.");
  }
 }
 
 $("addHomeworkBtn").onclick=async()=>{
  showError("teacherError","");
+
  const subject=$("subjectInput").value.trim();
  const description=$("descriptionInput").value.trim();
  const dueDate=$("dueDateInput").value;
+
  if(!subject){
   showError("teacherError","숙제 이름을 입력해 주세요.");
   return;
  }
+
  try{
   await addDoc(collection(db,"homeworks"),{
    subject,description,dueDate,
    createdAt:serverTimestamp(),
    createdBy:currentUser.uid
   });
+
   $("subjectInput").value="";
   $("descriptionInput").value="";
   $("dueDateInput").value="";
  }catch(e){
+  console.error(e);
   showError("teacherError","숙제 등록에 실패했습니다. 권한을 확인하세요.");
  }
 };
 
 async function renderStatus(completionMap){
  const table=$("statusTable");
+
  try{
   const snap=await getDocs(collection(db,"users"));
   const members=snap.docs.map(d=>({
@@ -371,9 +430,11 @@ async function renderStatus(completionMap){
   }
 
   let html="<thead><tr><th>이름</th>";
+
   homeworkItems.forEach(h=>{
    html+=`<th>${clean(h.subject)}</th>`;
   });
+
   html+="</tr></thead><tbody>";
 
   for(const member of members){
@@ -384,8 +445,10 @@ async function renderStatus(completionMap){
     const done=completionMap[h.id]?.has(member.uid)??false;
     html+=`<td class="${done?"done":"no"}">${done?"완료":"미완료"}</td>`;
    });
+
    html+="</tr>";
   }
+
   table.innerHTML=html+"</tbody>";
 
   const students=members.filter(m=>m.role==="student");
@@ -401,7 +464,9 @@ async function renderStatus(completionMap){
   const pct=total?Math.round(doneCount/total*100):0;
   $("overall").textContent=pct+"%";
   $("overallBar").style.width=pct+"%";
+
  }catch(e){
+  console.error(e);
   table.innerHTML="<tr><td>현황을 불러오지 못했습니다.</td></tr>";
  }
 }
