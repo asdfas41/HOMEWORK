@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>우리 반 학습 허브</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#121824;--panel2:#192233;--line:#2b374b;--text:#f4f6fb;--muted:#9aa8bc;--accent:#8294ff;--green:#58d6a0;--red:#ff737e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b2440 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+button,input,textarea,select{font:inherit}
+button{border:1px solid transparent;border-radius:10px;padding:10px 15px;background:#6679ed;color:white;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#263248;border-color:#3a4963}
+button.danger{background:#542c39;border-color:#784252}
+input,textarea,select{width:100%;background:#0c1320;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0 13px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:76px;resize:vertical}
+label{display:block;color:#cbd4e2;font-size:14px}
+.container{width:min(100% - 28px,1000px);margin:30px auto 65px}
+.hidden{display:none!important}
+.card{background:rgba(18,24,36,.96);border:1px solid var(--line);border-radius:16px;padding:21px;margin:17px 0;box-shadow:0 12px 34px #0003}
+.login-card{max-width:420px;margin:9vh auto 0}
+h1{font-size:clamp(25px,4vw,33px);margin:0 0 5px;letter-spacing:-.5px}
+h2{font-size:20px;margin:0 0 13px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:7px 0}
+.muted{color:var(--muted)}.small{font-size:13px}.error{color:var(--red);min-height:20px}.success{color:var(--green)}
+.top,.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top{padding:5px 2px 15px}.tag{display:inline-block;background:#26334e;color:#cbd4ff;border-radius:30px;padding:3px 9px;font-size:12px;margin-top:6px}
+.password-row{display:flex;gap:8px;align-items:flex-start}.password-row input{flex:1;min-width:0}.password-row button{margin-top:6px;white-space:nowrap}
+.homework{background:var(--panel2);border:1px solid #2d3b52;border-radius:12px;padding:15px;margin:11px 0}
+.homework-meta{font-size:13px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.progress{height:9px;background:#2b3548;border-radius:30px;overflow:hidden;margin:10px 0}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#7185ff,var(--green));transition:width .2s}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:center}th:first-child,td:first-child{text-align:left}
+.done{color:var(--green);font-weight:700}.not-done{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:17px}
+.math-question{margin:16px 0;padding:19px;border:1px solid #3a4770;border-radius:13px;background:linear-gradient(130deg,#202b4b,#151d2d);font-size:clamp(19px,3vw,25px);font-weight:700;overflow-wrap:anywhere}
+.math-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.math-explanation{white-space:pre-line;background:#0c1320;border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:12px}
+@media(max-width:620px){.container{margin:12px auto;width:calc(100% - 20px)}.card{padding:16px}.grid,.math-grid{grid-template-columns:1fr}.top{align-items:flex-start}.top>button{padding:9px 11px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <section id="loginView" class="card login-card">
+    <h1>우리 반 학습 허브</h1>
+    <p class="muted">영어 숙제와 수학 연습을 한곳에서 관리해요.</p>
+    <label for="loginEmail">이메일</label>
+    <input id="loginEmail" type="email" placeholder="이메일 입력" autocomplete="username">
+    <label for="loginPassword">비밀번호</label>
+    <div class="password-row">
+      <input id="loginPassword" type="password" placeholder="비밀번호 입력" autocomplete="current-password">
+      <button type="button" class="secondary" id="togglePassword">보기</button>
+    </div>
+    <button id="loginBtn" style="width:100%">로그인</button>
+    <p id="loginError" class="error" role="alert"></p>
+  </section>
+
+  <main id="appView" class="hidden">
+    <header class="top">
+      <div>
+        <h1>우리 반 학습 허브</h1>
+        <p class="muted">안녕하세요, <strong id="welcomeName"></strong>님</p>
+        <span id="roleTag" class="tag"></span>
+      </div>
+      <button id="logoutBtn" class="secondary">로그아웃</button>
+    </header>
+
+    <section id="teacherPanel" class="card hidden">
+      <h2>숙제 등록</h2>
+      <div class="grid">
+        <div><label for="subjectInput">숙제 이름</label><input id="subjectInput" placeholder="예: 영어 단어 20개"></div>
+        <div><label for="dueDateInput">마감일</label><input id="dueDateInput" type="date"></div>
+      </div>
+      <label for="descriptionInput">설명</label>
+      <textarea id="descriptionInput" placeholder="숙제 설명 (선택)"></textarea>
+      <button id="addHomeworkBtn">숙제 추가</button>
+      <p id="teacherError" class="error" role="alert"></p>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><h2>오늘의 숙제</h2><span class="muted small">실시간 업데이트</span></div>
+      <div id="homeworkList"><p class="empty">숙제를 불러오는 중...</p></div>
+    </section>
+
+    <section class="card">
+      <h2>우리 반 전체 현황</h2>
+      <p class="muted small">완료 여부는 반 전체에 공개됩니다.</p>
+      <h2 id="overall">0%</h2>
+      <div class="progress"><div id="overallBar" class="bar"></div></div>
+      <div class="table-wrap" style="margin-top:16px"><table id="statusTable"></table></div>
+    </section>
+
+    <section class="card" id="mathPanel">
+      <div class="section-head"><h2>수학 문제 연습</h2><span class="tag">무료 문제 생성</span></div>
+      <p class="muted small">문제는 이 페이지 안에서 자동 생성됩니다. 외부 AI API를 호출하지 않아요.</p>
+      <div class="math-grid">
+        <div>
+          <label for="mathTopic">문제 유형</label>
+          <select id="mathTopic">
+            <option value="integer">정수 계산</option>
+            <option value="equation">일차방정식</option>
+            <option value="function">일차함수의 기울기</option>
+          </select>
+        </div>
+        <div>
+          <label for="mathDifficulty">난이도</label>
+          <select id="mathDifficulty">
+            <option value="easy">쉬움</option>
+            <option value="normal" selected>보통</option>
+            <option value="hard">어려움</option>
+          </select>
+        </div>
+      </div>
+      <button id="generateMathBtn">새 문제 만들기</button>
+      <div id="mathQuestion" class="math-question" aria-live="polite">새 문제 만들기를 눌러 시작해 봐!</div>
+      <label for="mathAnswer">정답</label>
+      <input id="mathAnswer" type="number" step="any" placeholder="숫자로 정답 입력" disabled>
+      <div class="actions">
+        <button id="checkMathBtn" disabled>채점하기</button>
+        <button id="mathHintBtn" class="secondary" disabled>힌트</button>
+        <button id="mathSolutionBtn" class="secondary" disabled>해설 보기</button>
+      </div>
+      <p id="mathFeedback" class="error" aria-live="polite"></p>
+      <div id="mathExplanation" class="math-explanation hidden" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp,setDoc} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+// 기존 Firebase 프로젝트 설정
+const firebaseConfig={
+  apiKey:"AIzaSyDj26eM3Owk8bJTAjDzTz3ZRM1Wcc7B1-s",
+  authDomain:"homework-66fc0.firebaseapp.com",
+  projectId:"homework-66fc0",
+  storageBucket:"homework-66fc0.firebasestorage.app",
+  messagingSenderId:"18536770647",
+  appId:"1:18536770647:web:31d8f9a6b5523a88864712",
+  measurementId:"G-BW41Q7KJJH"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+let currentUser=null,profile=null,homeworkUnsub=null;
+let completionUnsubs=[],homeworkItems=[],completionMap={};
+let statusVersion=0;
+
+function showError(id,message=""){ $(id).textContent=message; }
+function stopListeners(){
+  if(homeworkUnsub) homeworkUnsub();
+  homeworkUnsub=null;
+  completionUnsubs.forEach(unsub=>unsub());
+  completionUnsubs=[];
+  completionMap={};
+}
+
+$("togglePassword").addEventListener("click",()=>{
+  const input=$("loginPassword"),show=input.type==="password";
+  input.type=show?"text":"password";
+  $("togglePassword").textContent=show?"숨기기":"보기";
+});
+$("loginBtn").addEventListener("click",async()=>{
+  showError("loginError");
+  const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+  if(!email||!password){showError("loginError","이메일과 비밀번호를 입력해 주세요.");return;}
+  $("loginBtn").disabled=true;
+  try{await signInWithEmailAndPassword(auth,email,password);}
+  catch(error){console.error(error);showError("loginError","로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.");}
+  finally{$("loginBtn").disabled=false;}
+});
+$("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
+$("loginEmail").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginPassword").focus();});
+$("logoutBtn").addEventListener("click",async()=>{
+  try{await signOut(auth);}catch(error){console.error(error);alert("로그아웃에 실패했습니다.");}
+});
+
+onAuthStateChanged(auth,async user=>{
+  stopListeners();
+  currentUser=user;
+  profile=null;
+  if(!user){
+    $("appView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+    return;
+  }
+  const uid=user.uid;
+  try{
+    const snap=await getDoc(doc(db,"users",uid));
+    if(currentUser?.uid!==uid)return;
+    if(!snap.exists()){await signOut(auth);showError("loginError","계정 정보가 없습니다. 선생님께 문의하세요.");return;}
+    const data=snap.data();
+    if(!["teacher","student"].includes(data.role)){await signOut(auth);showError("loginError","계정 권한을 확인할 수 없습니다.");return;}
+    profile=data;
+    $("loginView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("welcomeName").textContent=data.name||"사용자";
+    $("roleTag").textContent=data.role==="teacher"?"선생님":"학생";
+    $("teacherPanel").classList.toggle("hidden",data.role!=="teacher");
+    listenHomeworks();
+  }catch(error){
+    console.error(error);
+    if(currentUser?.uid===uid)await signOut(auth);
+    showError("loginError","계정 정보를 불러오지 못했습니다. Firestore 규칙을 확인하세요.");
+  }
+});
+
+function listenHomeworks(){
+  homeworkUnsub=onSnapshot(collection(db,"homeworks"),snapshot=>{
+    homeworkItems=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+    homeworkItems.sort((a,b)=>(a.dueDate||"").localeCompare(b.dueDate||""));
+    renderHomeworks();
+    listenCompletions();
+  },error=>{
+    console.error(error);
+    $("homeworkList").textContent="숙제를 불러오지 못했습니다. Firestore 규칙을 확인하세요.";
+  });
+}
+function listenCompletions(){
+  completionUnsubs.forEach(unsub=>unsub());
+  completionUnsubs=[];
+  completionMap={};
+  if(!homeworkItems.length){renderStatus();return;}
+  homeworkItems.forEach(item=>{
+    const unsub=onSnapshot(collection(db,"homeworks",item.id,"completions"),snapshot=>{
+      completionMap[item.id]=new Set(snapshot.docs.filter(d=>d.data().done===true).map(d=>d.id));
+      renderHomeworks();
+      renderStatus();
+    },error=>console.error("완료 현황 오류:",error));
+    completionUnsubs.push(unsub);
+  });
+  renderStatus();
+}
+function renderHomeworks(){
+  const list=$("homeworkList");
+  if(!homeworkItems.length){list.innerHTML='<p class="empty">등록된 숙제가 없습니다.</p>';return;}
+  list.replaceChildren();
+  homeworkItems.forEach(item=>{
+    const article=document.createElement("article");article.className="homework";
+    const title=document.createElement("h3");title.textContent=item.subject||"이름 없는 숙제";
+    const desc=document.createElement("p");desc.textContent=item.description||"설명이 없습니다.";
+    const due=document.createElement("p");due.className="homework-meta";due.textContent=`마감일: ${item.dueDate||"없음"}`;
+    const actions=document.createElement("div");actions.className="actions";
+    article.append(title,desc,due);
+    if(profile?.role==="teacher"){
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="수정";edit.addEventListener("click",()=>editHomework(item.id));
+      const del=document.createElement("button");del.className="danger";del.textContent="삭제";del.addEventListener("click",()=>removeHomework(item.id));
+      actions.append(edit,del);
+    }else if(profile?.role==="student"){
+      const done=completionMap[item.id]?.has(currentUser.uid)??false;
+      const state=document.createElement("span");state.className=done?"done":"not-done";state.textContent=done?"완료했어요 ✓":"아직 완료하지 않았어요";
+      const toggle=document.createElement("button");toggle.textContent=done?"완료 취소":"완료하기";toggle.addEventListener("click",()=>toggleCompletion(item.id));
+      actions.append(state,toggle);
+    }
+    article.append(actions);list.append(article);
+  });
+}
+async function editHomework(id){
+  const item=homeworkItems.find(h=>h.id===id);if(!item)return;
+  const subject=prompt("숙제 이름",item.subject||"");if(subject===null)return;
+  if(!subject.trim()){alert("숙제 이름을 입력해 주세요.");return;}
+  const description=prompt("숙제 설명",item.description||"");if(description===null)return;
+  const dueDate=prompt("마감일 (YYYY-MM-DD)",item.dueDate||"");if(dueDate===null)return;
+  try{await updateDoc(doc(db,"homeworks",id),{subject:subject.trim(),description:description.trim(),dueDate:dueDate.trim()});}
+  catch(error){console.error(error);alert("수정에 실패했습니다. 권한을 확인해 주세요.");}
+}
+async function removeHomework(id){
+  if(!confirm("이 숙제를 삭제할까요?"))return;
+  try{await deleteDoc(doc(db,"homeworks",id));}
+  catch(error){console.error(error);alert("삭제에 실패했습니다. 권한을 확인해 주세요.");}
+}
+async function toggleCompletion(id){
+  if(!currentUser)return;
+  const ref=doc(db,"homeworks",id,"completions",currentUser.uid);
+  try{
+    const snap=await getDoc(ref);
+    if(snap.exists()&&snap.data().done===true)await deleteDoc(ref);
+    else await setDoc(ref,{done:true,updatedAt:serverTimestamp()});
+  }catch(error){console.error(error);alert("완료 상태를 변경하지 못했습니다. 권한 설정을 확인하세요.");}
+}
+$("addHomeworkBtn").addEventListener("click",async()=>{
+  showError("teacherError");
+  const subject=$("subjectInput").value.trim(),description=$("descriptionInput").value.trim(),dueDate=$("dueDateInput").value;
+  if(!subject){showError("teacherError","숙제 이름을 입력해 주세요.");return;}
+  $("addHomeworkBtn").disabled=true;
+  try{
+    await addDoc(collection(db,"homeworks"),{subject,description,dueDate,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+    $("subjectInput").value="";$("descriptionInput").value="";$("dueDateInput").value="";
+  }catch(error){console.error(error);showError("teacherError","숙제 등록에 실패했습니다. 권한을 확인하세요.");}
+  finally{$("addHomeworkBtn").disabled=false;}
+});
+
+async function renderStatus(){
+  const version=++statusVersion,table=$("statusTable");
+  try{
+    const snapshot=await getDocs(collection(db,"users"));
+    if(version!==statusVersion)return;
+    const members=snapshot.docs.map(d=>({uid:d.id,...d.data()})).filter(m=>["teacher","student"].includes(m.role));
+    const thead=document.createElement("thead"),headRow=document.createElement("tr");
+    const first=document.createElement("th");first.textContent="이름";headRow.append(first);
+    homeworkItems.forEach(h=>{const th=document.createElement("th");th.textContent=h.subject||"숙제";headRow.append(th);});
+    thead.append(headRow);
+    const tbody=document.createElement("tbody");
+    members.forEach(member=>{
+      const row=document.createElement("tr"),name=document.createElement("td");
+      name.textContent=`${member.name||"이름 없음"}${member.role==="teacher"?" (선생님)":""}`;row.append(name);
+      homeworkItems.forEach(h=>{
+        const cell=document.createElement("td"),done=completionMap[h.id]?.has(member.uid)??false;
+        cell.textContent=done?"완료":"미완료";cell.className=done?"done":"not-done";row.append(cell);
+      });
+      tbody.append(row);
+    });
+    table.replaceChildren(thead,tbody);
+    const students=members.filter(m=>m.role==="student"),total=homeworkItems.length*students.length;
+    let completed=0;
+    homeworkItems.forEach(h=>students.forEach(student=>{if(completionMap[h.id]?.has(student.uid))completed++;}));
+    const percent=total?Math.round(completed/total*100):0;
+    $("overall").textContent=percent+"%";$("overallBar").style.width=percent+"%";
+  }catch(error){console.error(error);if(version===statusVersion)table.textContent="현황을 불러오지 못했습니다.";}
+}
+
+// 수학: 외부 API 없이 브라우저에서 문제 생성
+let currentProblem=null;
+const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+function signed(n){return n<0?`- ${Math.abs(n)}`:`+ ${n}`;}
+function generateProblem(){
+  const topic=$("mathTopic").value,difficulty=$("mathDifficulty").value;
+  let question,answer,hint,solution;
+  if(topic==="integer"){
+    const range=difficulty==="easy"?10:difficulty==="normal"?30:100;
+    const a=rand(-range,range),b=rand(-range,range),op=Math.random()<.5?"+":"-";
+    answer=op==="+"?a+b:a-b;question=`${a} ${op} (${b}) = ?`;
+    hint=op==="+"?"두 수의 부호가 같은지 다른지 먼저 확인해 봐.":"빼기는 뒤의 수의 부호를 바꾸어 더하는 것과 같아.";
+    solution=op==="+"?`${a} + (${b}) = ${answer}`:`${a} - (${b}) = ${a} + (${-b}) = ${answer}`;
+  }else if(topic==="equation"){
+    const x=rand(-(difficulty==="easy"?5:difficulty==="normal"?15:30),difficulty==="easy"?5:difficulty==="normal"?15:30);
+    const a=rand(1,difficulty==="hard"?9:5),b=rand(-12,12),result=a*x+b;
+    answer=x;question=`${a}x ${signed(b)} = ${result} 일 때, x는?`;
+    hint="먼저 양변에서 상수항을 정리하고, 마지막에 x의 계수로 나눠 봐.";
+    solution=`${a}x ${signed(b)} = ${result}\n${a}x = ${result-b}\nx = ${x}`;
+  }else{
+    const max=difficulty==="easy"?5:difficulty==="normal"?10:20;
+    const slope=rand(-max,max)||1,intercept=rand(-12,12);
+    answer=slope;question=`y = ${slope}x ${signed(intercept)}의 기울기는?`;
+    hint="y = ax + b에서 x 앞에 있는 계수가 기울기야.";
+    solution=`y = ${slope}x ${signed(intercept)}\n기울기는 x의 계수이므로 ${slope}야.`;
+  }
+  currentProblem={answer,hint,solution};
+  $("mathQuestion").textContent=question;$("mathAnswer").value="";$("mathAnswer").disabled=false;
+  $("mathFeedback").textContent="";$("mathFeedback").className="";
+  $("mathExplanation").textContent="";$("mathExplanation").classList.add("hidden");
+  $("checkMathBtn").disabled=false;$("mathHintBtn").disabled=false;$("mathSolutionBtn").disabled=false;
+  $("mathAnswer").focus();
+}
+$("generateMathBtn").addEventListener("click",generateProblem);
+$("checkMathBtn").addEventListener("click",()=>{
+  if(!currentProblem)return;
+  const raw=$("mathAnswer").value.trim();
+  if(!raw){$("mathFeedback").textContent="정답을 입력해 줘.";return;}
+  const answer=Number(raw);
+  if(!Number.isFinite(answer)){$("mathFeedback").textContent="숫자로 입력해 줘.";return;}
+  if(answer===currentProblem.answer){$("mathFeedback").textContent="정답! 잘 풀었어! 🎉";$("mathFeedback").className="success";}
+  else{$("mathFeedback").textContent="아쉽지만 오답이야. 힌트를 보고 다시 도전해 봐.";$("mathFeedback").className="error";}
+});
+$("mathHintBtn").addEventListener("click",()=>{
+  if(!currentProblem)return;
+  $("mathExplanation").textContent="힌트: "+currentProblem.hint;$("mathExplanation").classList.remove("hidden");
+});
+$("mathSolutionBtn").addEventListener("click",()=>{
+  if(!currentProblem)return;
+  $("mathExplanation").textContent=currentProblem.solution;$("mathExplanation").classList.remove("hidden");
+});
+</script>
+</body>
+</html>

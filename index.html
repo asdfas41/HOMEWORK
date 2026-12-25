@@ -4,148 +4,397 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>우리 반 숙제 체크</title>
+<meta name="theme-color" content="#000000">
+<title>NOVA HUB</title>
+
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;background:#000;color:#fff;
-  font-family:Arial,"Noto Sans KR",sans-serif;
-}
-button,input,textarea{font:inherit}
-button{
-  background:#292929;color:white;border:1px solid #444;
-  border-radius:9px;padding:10px 15px;cursor:pointer;
-}
-button:hover{background:#3a3a3a}
-button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea{
-  width:100%;background:#111;color:white;
-  border:1px solid #444;border-radius:9px;
-  padding:12px;margin:6px 0 12px;
-}
-textarea{min-height:75px;resize:vertical}
-.hidden{display:none!important}
-.container{max-width:950px;margin:35px auto;padding:16px}
-h1{font-size:27px}
-h2{font-size:19px}
-.card{
-  background:#111;border:1px solid #292929;
-  border-radius:14px;padding:20px;margin:18px 0;
-}
-.muted{color:#999}
-.small{font-size:13px}
-.error{color:#ff5555;margin-top:8px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.homework{
-  background:#171717;border:1px solid #333;
-  border-radius:12px;padding:16px;margin:12px 0;
-}
-.homework h3{margin:0 0 8px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.done{color:#55d98a;font-weight:bold}
-.no{color:#ff6262;font-weight:bold}
-table{width:100%;border-collapse:collapse;min-width:400px}
-th,td{padding:12px 9px;border-bottom:1px solid #333;text-align:center}
-th:first-child,td:first-child{text-align:left}
-.table-wrap{overflow-x:auto}
-.tag{color:#aaa;font-size:12px}
-.progress{height:9px;background:#333;border-radius:20px;overflow:hidden;margin-top:10px}
-.bar{height:100%;width:0;background:#55d98a;transition:width .2s}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body{margin:0;background:#000;color:#f5f5f5;font-family:Arial,"Noto Sans KR",sans-serif}
+button,input,textarea,select{font:inherit}
+button{border:1px solid #333;background:#fff;color:#000;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:600}
+button:hover{opacity:.8}
+.btn-secondary{background:#171717;color:#fff;border:1px solid #333}
+.btn-danger{background:#351515;color:#ff7777;border:1px solid #5a2525}
+input,textarea,select{width:100%;background:#111;color:white;border:1px solid #333;border-radius:9px;padding:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#888}
+textarea{resize:vertical;min-height:90px}
+label{display:block;color:#aaa;font-size:13px;margin:12px 0 7px}
+h1,h2,h3,h4{margin-top:0}
+small,.muted{color:#929292}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:390px;background:#101010;border:1px solid #292929;border-radius:18px;padding:30px}
+.logo{font-size:32px;font-weight:800;letter-spacing:3px;margin-bottom:8px}
+.login-box button{width:100%;margin-top:12px}
+.password-wrap{display:flex;gap:7px}
+.password-wrap input{flex:1}
+.password-wrap button{width:48px;margin:0;padding:8px;background:#222;color:white}
+#app{display:none;min-height:100vh}
+header{height:65px;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;background:#000;z-index:10}
+.header-logo{font-size:21px;font-weight:800;letter-spacing:2px}
+.header-user{display:flex;gap:12px;align-items:center;font-size:13px}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{width:220px;padding:20px 13px;border-right:1px solid #222;flex-shrink:0}
+.nav-btn{display:block;width:100%;text-align:left;background:transparent;color:#aaa;border:0;margin:3px 0;padding:13px;font-weight:500}
+.nav-btn.active{background:#1b1b1b;color:white}
+main{flex:1;min-width:0;padding:30px;max-width:1300px}
+.page{display:none}
+.page.active{display:block}
+.page-heading{margin-bottom:25px}
+.page-heading h1{font-size:27px;margin-bottom:8px}
+.card{background:#101010;border:1px solid #292929;border-radius:13px;padding:20px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.stat{background:#151515;border:1px solid #303030;border-radius:11px;padding:17px}
+.stat strong{display:block;font-size:27px;margin-top:9px}
+.item{background:#111;border:1px solid #292929;border-radius:11px;padding:16px;margin:10px 0;overflow-wrap:anywhere}
+.item-title{font-weight:700;font-size:16px;margin-bottom:8px}
+.item-title.done{text-decoration:line-through;color:#777}
+.item-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.item-actions button{font-size:12px;padding:8px 11px}
+.empty{text-align:center;padding:35px 10px;color:#777}
+.form-row{display:flex;gap:10px;align-items:end}
+.form-row>*{flex:1;min-width:0}
+.homework-toolbar{display:flex;gap:8px;margin:18px 0}
+.homework-toolbar button{flex:1;min-height:44px}
+.homework-toolbar button.active{background:#fff;color:#000;border-color:#fff}
+.summary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.summary-stat{background:#151515;border:1px solid #333;border-radius:10px;padding:13px}
+.summary-stat strong{display:block;font-size:23px;margin-top:7px}
+.summary-group{margin-top:20px}
+.summary-group h4{border-bottom:1px solid #333;padding-bottom:10px}
+.summary-homework{padding:12px;margin:8px 0;background:#111;border:1px solid #292929;border-radius:10px}
+.summary-homework p{margin:7px 0;color:#aaa;font-size:13px;overflow-wrap:anywhere}
+.summary-status{font-size:12px;color:#bbb}
+.news-item{padding:15px 0;border-bottom:1px solid #292929}
+.news-item a{color:white;text-decoration:none;font-weight:600}
+.news-item a:hover{text-decoration:underline}
+.math-question{font-size:24px;font-weight:700;margin:20px 0}
+.math-result{margin-top:15px;font-weight:700}
+.note-area{min-height:180px}
+.mindmap-area{position:relative;min-height:450px;background:#080808;border:1px solid #333;border-radius:12px;overflow:hidden}
+.mind-node{position:absolute;min-width:110px;max-width:190px;padding:13px;background:#1b1b1b;border:1px solid #666;border-radius:10px;cursor:grab;text-align:center;overflow-wrap:anywhere;touch-action:none}
+.mind-node.main-node{background:#fff;color:#000;border-color:#fff;font-weight:800}
+.tree-node{padding:13px;background:#171717;border:1px solid #333;border-radius:9px;margin:9px 0}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-cell{min-height:90px;background:#111;border:1px solid #292929;border-radius:7px;padding:7px;font-size:12px;overflow-wrap:anywhere}
+.calendar-cell.today{border-color:white}
+.calendar-cell .event{margin-top:5px;color:#ccc;font-size:10px}
 
-/* 비밀번호 보기/숨기기 */
-.password-row{
-  display:flex;align-items:center;gap:8px;
-}
-.password-row input{
-  flex:1;min-width:0;margin-bottom:12px;
-}
-.password-row button{
-  flex-shrink:0;margin-bottom:6px;
-  min-width:65px;
-}
+/* 학원 숙제 */
+.academy-day-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.academy-day-tabs button.active{background:white;color:black}
+.academy-book{background:#101010;border:1px solid #303030;border-radius:12px;padding:17px;margin:14px 0}
+.academy-book h3{margin-bottom:5px}
+.academy-book small{color:#888}
+.academy-check{display:flex;align-items:flex-start;gap:10px;padding:12px 3px;border-bottom:1px solid #252525;color:#ddd;font-size:14px;line-height:1.5}
+.academy-check:last-child{border-bottom:0}
+.academy-check input{width:19px;height:19px;flex-shrink:0;margin:1px 0 0;accent-color:white}
+.academy-check.completed span{color:#777;text-decoration:line-through}
+.academy-progress{height:9px;background:#292929;border-radius:20px;overflow:hidden;margin:12px 0}
+.academy-progress-fill{height:100%;background:white;width:0%;transition:width .2s}
+.academy-stat{background:#171717;border:1px solid #333;padding:14px;border-radius:10px}
+.academy-stat strong{display:block;font-size:24px;margin-top:7px}
+.academy-mistake{background:#151515;border:1px solid #333;border-radius:10px;padding:13px;margin:9px 0}
 
-@media(max-width:600px){
- .container{margin:12px auto;padding:12px}
- .grid{grid-template-columns:1fr}
- .top{align-items:flex-start}
+@media(max-width:750px){
+ header{padding:0 14px}
+ .layout{display:block}
+ .sidebar{width:100%;display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid #222;gap:5px}
+ .nav-btn{width:auto;white-space:nowrap;margin:0;padding:10px 13px}
+ main{padding:18px 13px}
+ .header-user span{display:none}
+ .form-row{display:block}
+ .form-row button{width:100%;margin-top:8px}
+}
+@media(max-width:520px){
+ .summary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .homework-toolbar button{padding:11px 5px;font-size:13px}
+ .calendar-cell{min-height:65px;padding:4px;font-size:10px}
 }
 </style>
 </head>
+
 <body>
-<div class="container">
 
-  <section id="loginView" class="card" style="max-width:420px;margin:80px auto">
-    <h1>우리 반 숙제 체크</h1>
-    <p class="muted">이메일과 비밀번호로 로그인하세요.</p>
-    <label>이메일</label>
-    <input id="loginEmail" type="email" placeholder="이메일 입력" autocomplete="username">
-    <label>비밀번호</label>
-    <div class="password-row">
-      <input id="loginPassword" type="password"
-        placeholder="비밀번호 입력" autocomplete="current-password">
-      <button type="button" id="togglePassword">보기</button>
-    </div>
-    <button id="loginBtn" style="width:100%">로그인</button>
-    <p id="loginError" class="error"></p>
-  </section>
+<section id="loginScreen">
+ <div class="login-box">
+  <div class="logo">NOVA</div>
+  <p class="muted">YOUR PERSONAL LEARNING HUB</p>
+  <label>이메일</label>
+  <input id="email" type="email" placeholder="이메일 입력">
+  <label>비밀번호</label>
+  <div class="password-wrap">
+   <input id="password" type="password" placeholder="비밀번호 입력">
+   <button type="button" id="togglePassword">👁</button>
+  </div>
+  <button id="loginButton">로그인</button>
+  <button id="signupButton" class="btn-secondary">회원가입</button>
+  <p id="loginMessage" class="muted"></p>
+ </div>
+</section>
 
-  <main id="appView" class="hidden">
-    <div class="top">
-      <div>
-        <h1>우리 반 숙제 체크</h1>
-        <p class="muted">안녕하세요, <strong id="welcomeName"></strong>님</p>
-        <span id="roleTag" class="tag"></span>
-      </div>
-      <button id="logoutBtn">로그아웃</button>
-    </div>
+<div id="app">
+<header>
+ <div class="header-logo">NOVA HUB</div>
+ <div class="header-user">
+  <span id="userName"></span>
+  <button class="btn-secondary" id="logoutButton">로그아웃</button>
+ </div>
+</header>
 
-    <section id="teacherPanel" class="card hidden">
-      <h2>숙제 등록</h2>
-      <label>숙제 이름</label>
-      <input id="subjectInput" placeholder="예: 영어 단어 20개">
-      <label>설명</label>
-      <textarea id="descriptionInput" placeholder="숙제 설명 (선택)"></textarea>
-      <label>마감일</label>
-      <input id="dueDateInput" type="date">
-      <button id="addHomeworkBtn">숙제 추가</button>
-      <p id="teacherError" class="error"></p>
-    </section>
+<div class="layout">
+<nav class="sidebar">
+ <button class="nav-btn active" data-page="dashboard">⌂ 홈</button>
+ <button class="nav-btn" data-page="homework">▤ 숙제</button>
+ <button class="nav-btn" data-page="academy">📚 학원 숙제</button>
+ <button class="nav-btn" data-page="math">∑ 수학 LAB</button>
+ <button class="nav-btn" data-page="news">◉ 영어 뉴스</button>
+ <button class="nav-btn" data-page="mindmap">◇ 마인드맵</button>
+ <button class="nav-btn" data-page="notes">▧ 메모</button>
+ <button class="nav-btn" data-page="tasks">✓ 할 일</button>
+ <button class="nav-btn" data-page="calendar">▦ 달력</button>
+</nav>
 
-    <section class="card">
-      <h2>오늘의 숙제</h2>
-      <div id="homeworkList">
-        <p class="muted">숙제를 불러오는 중...</p>
-      </div>
-    </section>
+<main>
 
-    <section class="card">
-      <h2>우리 반 전체 현황</h2>
-      <p class="muted small">완료 여부는 반 전체에 공개됩니다.</p>
-      <h2 id="overall">0%</h2>
-      <div class="progress"><div id="overallBar" class="bar"></div></div>
-      <div class="table-wrap" style="margin-top:18px">
-        <table id="statusTable"></table>
-      </div>
-    </section>
-  </main>
+<section class="page active" id="dashboard">
+ <div class="page-heading">
+  <h1>안녕하세요, <span id="welcomeName">사용자</span>님.</h1>
+  <p class="muted">오늘도 NOVA HUB와 함께 시작해 봅시다.</p>
+ </div>
+ <div class="grid">
+  <div class="stat"><small>전체 숙제</small><strong id="dashboardHomework">0</strong></div>
+  <div class="stat"><small>완료하지 않은 할 일</small><strong id="dashboardTasks">0</strong></div>
+  <div class="stat"><small>저장된 메모</small><strong id="dashboardNotes">0</strong></div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <h3>빠른 실행</h3>
+  <div class="grid">
+   <button onclick="goPage('homework')">숙제 확인</button>
+   <button class="btn-secondary" onclick="goPage('academy')">학원 숙제</button>
+   <button class="btn-secondary" onclick="goPage('math')">수학 문제 풀기</button>
+   <button class="btn-secondary" onclick="goPage('mindmap')">마인드맵 만들기</button>
+   <button class="btn-secondary" onclick="goPage('tasks')">할 일 확인</button>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="homework">
+ <div class="page-heading">
+  <h1>숙제</h1>
+  <p class="muted">숙제를 확인하고 완료 상태를 관리하세요.</p>
+ </div>
+ <div id="teacherHomeworkForm" class="card" style="display:none">
+  <h3>숙제 등록</h3>
+  <label>숙제 제목</label>
+  <input id="homeworkTitle" placeholder="예: 영어 단어 외우기">
+  <label>설명</label>
+  <textarea id="homeworkDescription" placeholder="숙제 내용"></textarea>
+  <label>마감일</label>
+  <input id="homeworkDueDate" type="date">
+  <button id="addHomeworkButton" style="margin-top:12px">숙제 등록</button>
+ </div>
+ <div class="homework-toolbar">
+  <button id="originalHomeworkButton" class="active">원문 보기</button>
+  <button id="summaryHomeworkButton" class="btn-secondary">✨ 숙제 요약하기</button>
+ </div>
+ <div id="homeworkList"></div>
+</section>
+
+<section class="page" id="academy">
+ <div class="page-heading">
+  <h1>영어학원 숙제</h1>
+  <p class="muted">교재별 숙제와 단어 시험을 관리하세요.</p>
+ </div>
+
+ <div class="grid">
+  <div class="academy-stat">
+   <small>선택한 요일 숙제 완료율</small>
+   <strong id="academyPercent">0%</strong>
+  </div>
+  <div class="academy-stat">
+   <small>완료한 숙제</small>
+   <strong id="academyDone">0 / 0</strong>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:15px">
+  <h3>진행률</h3>
+  <div class="academy-progress">
+   <div id="academyProgressFill" class="academy-progress-fill"></div>
+  </div>
+  <p class="muted" id="academyProgressText">숙제를 시작해 보세요!</p>
+ </div>
+
+ <div class="card">
+  <h3>요일별 숙제</h3>
+  <div class="academy-day-tabs">
+   <button class="btn-secondary" data-academy-day="1">월요일</button>
+   <button class="btn-secondary" data-academy-day="3">수요일</button>
+   <button class="btn-secondary" data-academy-day="5">금요일</button>
+  </div>
+  <p class="muted" id="academyDayDescription"></p>
+ </div>
+
+ <div id="academyChecklist"></div>
+
+ <div class="card">
+  <h3>단어 시험 기록</h3>
+  <label>시험 종류</label>
+  <select id="academyExamType">
+   <option value="Subject Link">Subject Link - 12개</option>
+   <option value="T-Map 한글 뜻">T-Map - 한글 뜻 40개</option>
+   <option value="T-Map 영어 스펠링">T-Map - 영어 스펠링 40개</option>
+  </select>
+  <label>시험 회차</label>
+  <select id="academyExamRound">
+   <option value="1">1회</option>
+   <option value="2">2회</option>
+   <option value="3">3회</option>
+   <option value="4">4회</option>
+   <option value="5">5회</option>
+   <option value="6">6회</option>
+  </select>
+  <label>시험 결과</label>
+  <select id="academyExamResult">
+   <option value="pass">통과</option>
+   <option value="fail">불통과</option>
+  </select>
+  <button id="academySaveExam" style="margin-top:12px">시험 기록 저장</button>
+  <div id="academyExamList" style="margin-top:15px"></div>
+ </div>
+
+ <div class="card">
+  <h3>오답노트</h3>
+  <label>교재</label>
+  <select id="academyMistakeBook">
+   <option>Subject Link Starter 1</option>
+   <option>Total English Map Intermediate B-1</option>
+   <option>T-MAP Starter Grammar Workbook B-1</option>
+   <option>천일문 Starter 2</option>
+   <option>G-MAP</option>
+   <option>듣기</option>
+   <option>기타</option>
+  </select>
+  <label>틀린 문제 또는 단어</label>
+  <textarea id="academyMistakeQuestion" placeholder="틀린 단어, 문장 또는 문제를 적으세요."></textarea>
+  <label>틀린 이유</label>
+  <textarea id="academyMistakeReason" placeholder="왜 틀렸는지 간단하게 적으세요."></textarea>
+  <button id="academyAddMistake" style="margin-top:12px">오답 저장</button>
+  <div id="academyMistakeList" style="margin-top:15px"></div>
+ </div>
+
+ <div class="card">
+  <h3>시험 및 숙제 주의사항</h3>
+  <ul class="muted" style="line-height:2">
+   <li>Subject Link 단어 시험은 매주 월요일 12개</li>
+   <li>T-Map 단어는 한글 뜻과 영어 스펠링 각각 40개씩 시험</li>
+   <li>T-Map은 6까지 통과해야 하며 불통과 시 추가 학습</li>
+   <li>단어 시험 불통과 시 단어 오답정리 10번씩</li>
+   <li>Subject Link Workbook은 책 맨 뒤에 있는 워크북 사용</li>
+   <li>T-MAP Starter Grammar Workbook B-1과 혼동하지 않기</li>
+   <li>듣기 오답은 빈칸이 포함된 문장 전체 작성</li>
+  </ul>
+ </div>
+</section>
+
+<section class="page" id="math">
+ <div class="page-heading"><h1>수학 LAB</h1><p class="muted">직접 문제를 생성하고 풀어 보세요.</p></div>
+ <div class="card">
+  <label>문제 종류</label>
+  <select id="mathType">
+   <option value="integer">정수 계산</option>
+   <option value="equation">일차방정식</option>
+   <option value="sequence">수열</option>
+  </select>
+  <button id="generateMath" style="margin-top:12px">문제 생성</button>
+  <div id="mathQuestion" class="math-question">문제를 생성해 보세요.</div>
+  <input id="mathAnswer" placeholder="정답 입력">
+  <button id="checkMath" style="margin-top:12px">정답 확인</button>
+  <div id="mathResult" class="math-result"></div>
+ </div>
+</section>
+
+<section class="page" id="news">
+ <div class="page-heading"><h1>영어 뉴스</h1><p class="muted">영어 기사를 읽으며 독해력을 키워 보세요.</p></div>
+ <div class="card">
+  <button id="loadNews">뉴스 불러오기</button>
+  <div id="newsList" style="margin-top:15px"><div class="empty">뉴스 불러오기를 눌러 주세요.</div></div>
+ </div>
+</section>
+
+<section class="page" id="mindmap">
+ <div class="page-heading"><h1>마인드맵</h1><p class="muted">생각을 자유롭게 정리하고 연결하세요.</p></div>
+ <div class="card">
+  <div class="form-row">
+   <select id="mindmapMode">
+    <option value="free">자유형 마인드맵</option>
+    <option value="tree">트리형 마인드맵</option>
+   </select>
+   <input id="mindmapTitle" placeholder="마인드맵 제목">
+   <button id="newMindmap">새로 만들기</button>
+  </div>
+ </div>
+ <div class="card">
+  <div class="form-row">
+   <input id="mindmapNodeText" placeholder="추가할 내용">
+   <button id="addMindmapNode">노드 추가</button>
+  </div>
+  <div id="mindmapArea" class="mindmap-area" style="margin-top:15px"></div>
+  <div id="treeArea" style="display:none;margin-top:15px"></div>
+ </div>
+</section>
+
+<section class="page" id="notes">
+ <div class="page-heading"><h1>메모</h1><p class="muted">아이디어와 공부 내용을 기록하세요.</p></div>
+ <div class="card">
+  <input id="noteTitle" placeholder="메모 제목">
+  <textarea id="noteContent" class="note-area" placeholder="내용을 입력하세요." style="margin-top:10px"></textarea>
+  <button id="saveNote" style="margin-top:10px">메모 저장</button>
+ </div>
+ <div id="notesList"></div>
+</section>
+
+<section class="page" id="tasks">
+ <div class="page-heading"><h1>할 일</h1><p class="muted">해야 할 일을 기록하고 관리하세요.</p></div>
+ <div class="card">
+  <div class="form-row">
+   <input id="taskInput" placeholder="할 일 입력">
+   <input id="taskDate" type="date">
+   <button id="addTask">추가</button>
+  </div>
+ </div>
+ <div id="tasksList"></div>
+</section>
+
+<section class="page" id="calendar">
+ <div class="page-heading"><h1>달력</h1><p class="muted">숙제와 할 일을 날짜별로 확인하세요.</p></div>
+ <div class="card">
+  <div class="form-row">
+   <button class="btn-secondary" id="prevMonth">← 이전</button>
+   <h3 id="calendarTitle" style="text-align:center"></h3>
+   <button class="btn-secondary" id="nextMonth">다음 →</button>
+  </div>
+  <div class="calendar-grid" id="calendarGrid"></div>
+ </div>
+</section>
+
+</main>
+</div>
 </div>
 
 <script type="module">
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
- getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-
+ getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,
+ onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
- getFirestore,collection,doc,getDoc,getDocs,addDoc,
- updateDoc,deleteDoc,onSnapshot,serverTimestamp,setDoc
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+ getFirestore,doc,getDoc,setDoc,collection,addDoc,deleteDoc,
+ onSnapshot,updateDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey: "AIzaSyDj26eM3Owk8bJTAjDzTz3ZRM1Wcc7B1-s",
+ apiKey:"AIzaSyDj26eM3Owk8bJTAjDzTz3ZRM1Wcc7B1-s",
  authDomain:"homework-66fc0.firebaseapp.com",
  projectId:"homework-66fc0",
  storageBucket:"homework-66fc0.firebasestorage.app",
@@ -159,317 +408,826 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
-let currentUser=null;
-let profile=null;
-let homeworkUnsub=null;
-let completionUnsubs=[];
-let homeworkItems=[];
+let currentUser=null,userData={};
+let homeworkItems=[],notes=[],tasks=[],mindmaps=[];
+let homeworkCompletion={},homeworkViewMode="original";
+let completionUnsubscribers=[],unsubscribers=[];
+let calendarDate=new Date(),currentMindmap=null,mathAnswer=null;
 
-function showError(id,msg){
- $(id).textContent=msg||"";
-}
+let academyState={checks:{},exams:[],mistakes:[]};
+let academySelectedDay=new Date().getDay();
+if(![1,3,5].includes(academySelectedDay))academySelectedDay=1;
 
-function clean(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
+function escapeHTML(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+ })[c]);
 }
+function isTeacher(){return userData.role==="teacher"}
 
-function stopListeners(){
- if(homeworkUnsub) homeworkUnsub();
- homeworkUnsub=null;
- completionUnsubs.forEach(fn=>fn());
- completionUnsubs=[];
-}
-
-// 비밀번호 보기 / 숨기기
-$("togglePassword").onclick=()=>{
- const input=$("loginPassword");
- const visible=input.type==="password";
- input.type=visible?"text":"password";
- $("togglePassword").textContent=visible?"숨기기":"보기";
+window.goPage=function(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ $(name).classList.add("active");
+ document.querySelector(`[data-page="${name}"]`)?.classList.add("active");
+ if(name==="calendar")renderCalendar();
+ if(name==="academy")renderAcademy();
 };
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.page)));
 
-$("loginBtn").onclick=async()=>{
- showError("loginError","");
- const email=$("loginEmail").value.trim();
- const password=$("loginPassword").value;
-
- if(!email||!password){
-  showError("loginError","이메일과 비밀번호를 입력해 주세요.");
-  return;
- }
-
- $("loginBtn").disabled=true;
- try{
-  await signInWithEmailAndPassword(auth,email,password);
- }catch(e){
-  console.error(e);
-  showError("loginError","로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.");
- }finally{
-  $("loginBtn").disabled=false;
- }
-};
-
-$("loginPassword").addEventListener("keydown",e=>{
- if(e.key==="Enter") $("loginBtn").click();
+$("togglePassword").addEventListener("click",()=>{
+ const p=$("password");
+ p.type=p.type==="password"?"text":"password";
+ $("togglePassword").textContent=p.type==="password"?"👁":"🙈";
 });
 
-$("logoutBtn").onclick=()=>signOut(auth);
+$("loginButton").addEventListener("click",async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
+  $("loginMessage").textContent="";
+ }catch(e){$("loginMessage").textContent="로그인 실패: "+e.message}
+});
+$("signupButton").addEventListener("click",async()=>{
+ try{
+  await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
+  $("loginMessage").textContent="회원가입 완료!";
+ }catch(e){$("loginMessage").textContent="회원가입 실패: "+e.message}
+});
+$("logoutButton").addEventListener("click",()=>signOut(auth));
 
 onAuthStateChanged(auth,async user=>{
  stopListeners();
- currentUser=user;
-
  if(!user){
-  profile=null;
-  $("appView").classList.add("hidden");
-  $("loginView").classList.remove("hidden");
+  currentUser=null;
+  userData={};
+  homeworkItems=[];notes=[];tasks=[];mindmaps=[];
+  academyState={checks:{},exams:[],mistakes:[]};
+  $("app").style.display="none";
+  $("loginScreen").style.display="flex";
   return;
  }
-
+ currentUser=user;
  try{
-  const p=await getDoc(doc(db,"users",user.uid));
-
-  if(!p.exists()){
-   await signOut(auth);
-   showError("loginError","계정 정보가 없습니다. 선생님께 문의하세요.");
-   return;
+  const profileRef=doc(db,"users",user.uid);
+  const profileSnap=await getDoc(profileRef);
+  if(!profileSnap.exists()){
+   await setDoc(profileRef,{
+    email:user.email,
+    name:user.email.split("@")[0],
+    role:"student"
+   });
+   userData={name:user.email.split("@")[0],role:"student"};
+  }else{
+   userData=profileSnap.data();
   }
-
-  profile=p.data();
-
-  if(!["teacher","student"].includes(profile.role)){
-   await signOut(auth);
-   showError("loginError","계정 권한을 확인할 수 없습니다.");
-   return;
-  }
-
-  $("loginView").classList.add("hidden");
-  $("appView").classList.remove("hidden");
-  $("welcomeName").textContent=profile.name||"사용자";
-  $("roleTag").textContent=profile.role==="teacher"?"선생님":"학생";
-  $("teacherPanel").classList.toggle("hidden",profile.role!=="teacher");
-
-  listenHomeworks();
+  $("loginScreen").style.display="none";
+  $("app").style.display="block";
+  $("userName").textContent=userData.name||user.email;
+  $("welcomeName").textContent=userData.name||"사용자";
+  $("teacherHomeworkForm").style.display=isTeacher()?"block":"none";
+  startSystems();
  }catch(e){
+  $("loginMessage").textContent="사용자 정보를 불러오지 못했습니다: "+e.message;
   console.error(e);
-  await signOut(auth);
-  showError("loginError","계정 정보를 불러오지 못했습니다. 권한 설정을 확인하세요.");
  }
 });
 
-function listenHomeworks(){
- homeworkUnsub=onSnapshot(collection(db,"homeworks"),snap=>{
-  homeworkItems=snap.docs.map(d=>({id:d.id,...d.data()}));
+function stopListeners(){
+ unsubscribers.forEach(fn=>fn());
+ completionUnsubscribers.forEach(fn=>fn());
+ unsubscribers=[];
+ completionUnsubscribers=[];
+}
+function listenTo(path,callback){
+ const unsub=onSnapshot(collection(db,...path),snap=>{
+  callback(snap.docs.map(d=>({id:d.id,...d.data()})));
+ },e=>console.error(e));
+ unsubscribers.push(unsub);
+}
+
+function startSystems(){
+ listenTo(["homeworks"],items=>{
+  homeworkItems=items;
   homeworkItems.sort((a,b)=>(a.dueDate||"").localeCompare(b.dueDate||""));
-  renderHomeworks();
   listenCompletions();
- },error=>{
-  console.error(error);
-  $("homeworkList").textContent="숙제를 불러오지 못했습니다. Firestore 규칙을 확인하세요.";
+  renderHomeworkList();
+  renderDashboard();
+  renderCalendar();
  });
-}
-
-function listenCompletions(){
- completionUnsubs.forEach(fn=>fn());
- completionUnsubs=[];
-
- const completionMap={};
-
- homeworkItems.forEach(item=>{
-  const unsub=onSnapshot(
-   collection(db,"homeworks",item.id,"completions"),
-   snap=>{
-    completionMap[item.id]=new Set(snap.docs
-     .filter(d=>d.data().done===true).map(d=>d.id));
-    renderHomeworks();
-    renderStatus(completionMap);
-   },
-   error=>console.error("완료 현황 오류:",error)
-  );
-  completionUnsubs.push(unsub);
+ listenTo(["users",currentUser.uid,"notes"],items=>{
+  notes=items;renderNotes();renderDashboard();
  });
-
- renderStatus(completionMap);
-}
-
-function renderHomeworks(){
- const list=$("homeworkList");
-
- if(!homeworkItems.length){
-  list.innerHTML='<p class="muted">등록된 숙제가 없습니다.</p>';
-  return;
- }
-
- list.innerHTML=homeworkItems.map(item=>{
-  const buttons=profile.role==="teacher"
-   ? `<div class="actions">
-      <button data-edit="${clean(item.id)}">수정</button>
-      <button data-delete="${clean(item.id)}">삭제</button>
-     </div>`
-   : `<div class="actions">
-      <button data-toggle="${clean(item.id)}">완료 상태 변경</button>
-     </div>`;
-
-  return `<article class="homework">
-   <h3>${clean(item.subject)}</h3>
-   <p>${clean(item.description||"")}</p>
-   <p class="muted small">마감일: ${clean(item.dueDate||"없음")}</p>
-   ${buttons}
-  </article>`;
- }).join("");
-
- list.querySelectorAll("[data-edit]").forEach(btn=>{
-  btn.onclick=()=>editHomework(btn.dataset.edit);
- });
-
- list.querySelectorAll("[data-delete]").forEach(btn=>{
-  btn.onclick=()=>removeHomework(btn.dataset.delete);
- });
-
- list.querySelectorAll("[data-toggle]").forEach(btn=>{
-  btn.onclick=()=>toggleCompletion(btn.dataset.toggle);
- });
-}
-
-async function editHomework(id){
- const item=homeworkItems.find(h=>h.id===id);
- if(!item)return;
-
- const subject=prompt("숙제 이름",item.subject);
- if(subject===null)return;
- if(!subject.trim())return alert("숙제 이름을 입력하세요.");
-
- const description=prompt("숙제 설명",item.description||"");
- if(description===null)return;
-
- const dueDate=prompt("마감일 (YYYY-MM-DD)",item.dueDate||"");
- if(dueDate===null)return;
-
- try{
-  await updateDoc(doc(db,"homeworks",id),{
-   subject:subject.trim(),
-   description:description.trim(),
-   dueDate:dueDate.trim()
-  });
- }catch(e){
-  console.error(e);
-  alert("수정에 실패했습니다.");
- }
-}
-
-async function removeHomework(id){
- if(!confirm("이 숙제를 삭제할까요?"))return;
-
- try{
-  await deleteDoc(doc(db,"homeworks",id));
- }catch(e){
-  console.error(e);
-  alert("삭제에 실패했습니다.");
- }
-}
-
-async function toggleCompletion(id){
- const ref=doc(db,"homeworks",id,"completions",currentUser.uid);
-
- try{
-  const snap=await getDoc(ref);
-
-  if(snap.exists()&&snap.data().done===true){
-   await deleteDoc(ref);
+ listenTo(["users",currentUser.uid,"tasks"],items=>{
+  const academyDoc=items.find(x=>x.id==="academyChecklist");
+  if(academyDoc){
+   academyState={
+    checks:academyDoc.checks||{},
+    exams:academyDoc.exams||[],
+    mistakes:academyDoc.mistakes||[]
+   };
   }else{
-   await setDoc(ref,{done:true,updatedAt:serverTimestamp()});
+   academyState={checks:{},exams:[],mistakes:[]};
   }
- }catch(e){
-  console.error(e);
-  alert("완료 상태를 변경하지 못했습니다. 권한 설정을 확인하세요.");
- }
+  tasks=items.filter(x=>x.id!=="academyChecklist");
+  renderTasks();renderDashboard();renderCalendar();renderAcademy();
+ });
+ listenTo(["users",currentUser.uid,"mindmaps"],items=>{
+  mindmaps=items;renderMindmapList();
+ });
 }
 
-$("addHomeworkBtn").onclick=async()=>{
- showError("teacherError","");
+function renderDashboard(){
+ $("dashboardHomework").textContent=homeworkItems.length;
+ $("dashboardTasks").textContent=tasks.filter(t=>!t.done).length;
+ $("dashboardNotes").textContent=notes.length;
+}
 
- const subject=$("subjectInput").value.trim();
- const description=$("descriptionInput").value.trim();
- const dueDate=$("dueDateInput").value;
+/* 기존 숙제 완료 상태 */
+function listenCompletions(){
+ completionUnsubscribers.forEach(fn=>fn());
+ completionUnsubscribers=[];
+ homeworkCompletion={};
 
- if(!subject){
-  showError("teacherError","숙제 이름을 입력해 주세요.");
-  return;
- }
+ homeworkItems.forEach(hw=>{
+  const unsub=onSnapshot(
+   doc(db,"homeworks",hw.id,"completions",currentUser.uid),
+   snap=>{
+    homeworkCompletion[hw.id]=snap.exists()&&snap.data().done===true;
+    renderHomeworkList();
+   },
+   error=>console.error(error)
+  );
+  completionUnsubscribers.push(unsub);
+ });
+}
 
+$("addHomeworkButton").addEventListener("click",async()=>{
+ if(!isTeacher())return;
+ const title=$("homeworkTitle").value.trim();
+ const description=$("homeworkDescription").value.trim();
+ const dueDate=$("homeworkDueDate").value;
+ if(!title){alert("숙제 제목을 입력하세요.");return}
  try{
   await addDoc(collection(db,"homeworks"),{
-   subject,description,dueDate,
-   createdAt:serverTimestamp(),
-   createdBy:currentUser.uid
+   title,description,dueDate,
+   createdBy:currentUser.uid,
+   createdAt:serverTimestamp()
   });
-
-  $("subjectInput").value="";
-  $("descriptionInput").value="";
-  $("dueDateInput").value="";
+  $("homeworkTitle").value="";
+  $("homeworkDescription").value="";
+  $("homeworkDueDate").value="";
  }catch(e){
   console.error(e);
-  showError("teacherError","숙제 등록에 실패했습니다. 권한을 확인하세요.");
+  alert("숙제 등록 실패: "+e.message);
  }
-};
+});
 
-async function renderStatus(completionMap){
- const table=$("statusTable");
-
+async function toggleHomework(id){
+ const done=!!homeworkCompletion[id];
  try{
-  const snap=await getDocs(collection(db,"users"));
-  const members=snap.docs.map(d=>({
-   uid:d.id,...d.data()
-  })).filter(m=>["teacher","student"].includes(m.role));
-
-  if(!members.length){
-   table.innerHTML="<tr><td>등록된 사용자가 없습니다.</td></tr>";
-   return;
-  }
-
-  let html="<thead><tr><th>이름</th>";
-
-  homeworkItems.forEach(h=>{
-   html+=`<th>${clean(h.subject)}</th>`;
+  await setDoc(doc(db,"homeworks",id,"completions",currentUser.uid),{
+   done:!done,updatedAt:serverTimestamp()
   });
+ }catch(e){alert("완료 상태 변경 실패: "+e.message)}
+}
+async function deleteHomework(id){
+ if(!isTeacher()||!confirm("이 숙제를 삭제할까요?"))return;
+ try{await deleteDoc(doc(db,"homeworks",id))}
+ catch(e){alert("삭제 실패: "+e.message)}
+}
 
-  html+="</tr></thead><tbody>";
+function renderHomeworkList(){
+ if(homeworkViewMode==="summary"){renderHomeworkSummary();return}
+ const container=$("homeworkList");
+ container.innerHTML=homeworkItems.map(hw=>`
+  <div class="item">
+   <div class="item-title ${homeworkCompletion[hw.id]?"done":""}">${escapeHTML(hw.title)}</div>
+   <div class="muted">${escapeHTML(hw.description||"")}</div>
+   <small>마감일: ${escapeHTML(hw.dueDate||"미정")}</small>
+   <div class="item-actions">
+    <button class="btn-secondary" data-complete="${hw.id}">
+     ${homeworkCompletion[hw.id]?"완료 취소":"완료 상태 변경"}
+    </button>
+    ${isTeacher()?`<button class="btn-danger" data-delete-hw="${hw.id}">삭제</button>`:""}
+   </div>
+  </div>
+ `).join("")||'<div class="empty">등록된 숙제가 없습니다.</div>';
 
-  for(const member of members){
-   html+=`<tr><td>${clean(member.name)}
-   ${member.role==="teacher"?' <span class="tag">선생님</span>':""}</td>`;
+ container.querySelectorAll("[data-complete]").forEach(b=>
+  b.addEventListener("click",()=>toggleHomework(b.dataset.complete))
+ );
+ container.querySelectorAll("[data-delete-hw]").forEach(b=>
+  b.addEventListener("click",()=>deleteHomework(b.dataset.deleteHw))
+ );
+}
 
-   homeworkItems.forEach(h=>{
-    const done=completionMap[h.id]?.has(member.uid)??false;
-    html+=`<td class="${done?"done":"no"}">${done?"완료":"미완료"}</td>`;
-   });
+function renderHomeworkSummary(){
+ const container=$("homeworkList");
+ if(!homeworkItems.length){
+  container.innerHTML='<div class="empty">요약할 숙제가 없습니다.</div>';
+  return;
+ }
+ const today=new Date();
+ today.setHours(0,0,0,0);
+ const todayString=[
+  today.getFullYear(),
+  String(today.getMonth()+1).padStart(2,"0"),
+  String(today.getDate()).padStart(2,"0")
+ ].join("-");
 
-   html+="</tr>";
-  }
+ function getDaysLeft(date){
+  if(!date)return null;
+  const target=new Date(date+"T00:00:00");
+  if(Number.isNaN(target.getTime()))return null;
+  return Math.round((target-today)/86400000);
+ }
 
-  table.innerHTML=html+"</tbody>";
+ const groups={overdue:[],today:[],soon:[],later:[],unknown:[],completed:[]};
+ homeworkItems.forEach(hw=>{
+  if(homeworkCompletion[hw.id]){groups.completed.push(hw);return}
+  const days=getDaysLeft(hw.dueDate);
+  if(days===null)groups.unknown.push(hw);
+  else if(days<0)groups.overdue.push(hw);
+  else if(days===0)groups.today.push(hw);
+  else if(days<=3)groups.soon.push(hw);
+  else groups.later.push(hw);
+ });
 
-  const students=members.filter(m=>m.role==="student");
-  const total=homeworkItems.length*students.length;
-  let doneCount=0;
+ const unfinished=homeworkItems.filter(hw=>!homeworkCompletion[hw.id]).length;
 
-  homeworkItems.forEach(h=>{
-   students.forEach(s=>{
-    if(completionMap[h.id]?.has(s.uid))doneCount++;
-   });
+ function makeGroup(title,items){
+  if(!items.length)return "";
+  return `
+   <div class="summary-group">
+    <h4>${title} (${items.length})</h4>
+    ${items.map(hw=>`
+     <div class="summary-homework">
+      <strong>${escapeHTML(hw.title)}</strong>
+      <p>${escapeHTML((hw.description||"설명 없음").slice(0,90))}</p>
+      <div class="summary-status">마감일: ${escapeHTML(hw.dueDate||"미정")}</div>
+      <div class="item-actions">
+       ${!homeworkCompletion[hw.id]?`<button class="btn-secondary" data-complete="${hw.id}">완료 처리</button>`:""}
+       ${isTeacher()?`<button class="btn-danger" data-delete-hw="${hw.id}">삭제</button>`:""}
+      </div>
+     </div>
+    `).join("")}
+   </div>
+  `;
+ }
+
+ container.innerHTML=`
+  <div class="card">
+   <h3>📋 숙제 요약</h3>
+   <p class="muted">${todayString} 기준</p>
+   <div class="summary-stats">
+    <div class="summary-stat"><small>전체 숙제</small><strong>${homeworkItems.length}</strong></div>
+    <div class="summary-stat"><small>미완료</small><strong>${unfinished}</strong></div>
+    <div class="summary-stat"><small>완료</small><strong>${groups.completed.length}</strong></div>
+   </div>
+   ${makeGroup("🔴 마감일 지남",groups.overdue)}
+   ${makeGroup("⚡ 오늘까지",groups.today)}
+   ${makeGroup("🟠 3일 이내 마감",groups.soon)}
+   ${makeGroup("📅 나중에 할 숙제",groups.later)}
+   ${makeGroup("❔ 마감일 미정",groups.unknown)}
+   ${makeGroup("✅ 완료한 숙제",groups.completed)}
+   ${unfinished===0?'<p class="empty">모든 숙제를 완료했어요! 🎉</p>':'<p class="muted">마감일이 가까운 숙제부터 확인해 보세요.</p>'}
+  </div>
+ `;
+ container.querySelectorAll("[data-complete]").forEach(b=>
+  b.addEventListener("click",()=>toggleHomework(b.dataset.complete))
+ );
+ container.querySelectorAll("[data-delete-hw]").forEach(b=>
+  b.addEventListener("click",()=>deleteHomework(b.dataset.deleteHw))
+ );
+}
+
+$("originalHomeworkButton").addEventListener("click",()=>{
+ homeworkViewMode="original";
+ $("originalHomeworkButton").classList.add("active");
+ $("summaryHomeworkButton").classList.remove("active");
+ renderHomeworkList();
+});
+$("summaryHomeworkButton").addEventListener("click",()=>{
+ homeworkViewMode="summary";
+ $("summaryHomeworkButton").classList.add("active");
+ $("originalHomeworkButton").classList.remove("active");
+ renderHomeworkList();
+});
+
+/* ==================================
+   영어학원 숙제 관리
+================================== */
+
+const academyBooks=[
+ {
+  name:"Subject Link Starter 1",
+  days:[1],
+  tasks:[
+   ["sl_words","각 챕터별 단어 12개 암기 및 시험"],
+   ["sl_main","본교재 p.53 풀기"],
+   ["sl_read","본문 p.54~55 읽고 주어와 동사 찾기"],
+   ["sl_comp","Reading Comprehension p.56~57 풀기"],
+   ["sl_work","책 맨 뒤의 Workbook p.17~18 풀기"],
+   ["sl_summary","선택한 단원의 Summary 암기 및 발표 준비"]
+  ],
+  note:"12월 28일 월요일 Summary 영상 촬영"
+ },
+ {
+  name:"Total English Map Intermediate B-1",
+  days:[3,5],
+  tasks:[
+   ["tm_grammar","한눈에 보는 Grammar 읽기 및 Grammar 다지기 p.108~110"],
+   ["tm_voc1","Vocabulary R, L 한글 뜻 40개 암기 (p.111, 123)"],
+   ["tm_voc2","Vocabulary R, L 영어 스펠링 40개 암기 (p.111, 123)"],
+   ["tm_write","Vocabulary 익히기 영어 스펠링·한글 뜻 3번씩 쓰기 (p.112~113, 124~125)"],
+   ["tm_vocab","Vocabulary 다지기 p.114~115, 126~127"],
+   ["tm_before","Before Reading p.116~117"],
+   ["tm_read","한눈에 보는 Reading 읽고 주어·동사 찾기 및 Reading Comprehension p.119"],
+   ["tm_main","주요 문장 파헤치기 p.120~121"],
+   ["tm_writing","서술형 영작 맛보기 p.122"],
+   ["tm_listen","교과서 듣기 표현 p.128~129"],
+   ["tm_summary","스스로 요점 정리 p.137"]
+  ],
+  note:"단어 시험은 한글 뜻과 영어 스펠링 각각 40개. 6까지 통과해야 하며 불통과 시 추가 학습."
+ },
+ {
+  name:"T-MAP Starter Grammar Workbook B-1",
+  days:[3,5],
+  tasks:[
+   ["tb_work","Grammar Workbook 전체 풀기"]
+  ],
+  note:"페이지 번호 없음. Total English Map Intermediate B-1과 다른 교재."
+ },
+ {
+  name:"천일문 Starter 2",
+  days:[1,3,5],
+  tasks:[
+   ["ch_work","Workbook p.38~40 풀기"],
+   ["ch_main","본교재 풀기"]
+  ],
+  note:"본교재 페이지 번호 없음."
+ },
+ {
+  name:"오답노트 정리",
+  days:[1,3,5],
+  tasks:[
+   ["mistake_words","모든 교재의 틀린 단어 정리"],
+   ["mistake_questions","틀린 문제와 문장 적기"],
+   ["mistake_reason","틀린 이유 간단하게 적기"],
+   ["mistake_listen","듣기 오답은 빈칸이 포함된 문장 전체 작성"]
+  ],
+  note:"Subject Link, T-MAP, G-MAP, 천일문 등 모든 교재 포함."
+ }
+];
+
+function getAcademyTasks(day){
+ return academyBooks.filter(book=>book.days.includes(day))
+  .flatMap(book=>book.tasks.map(task=>({
+   id:task[0],title:task[1],book:book.name
+  })));
+}
+
+async function saveAcademyState(){
+ try{
+  await setDoc(doc(db,"users",currentUser.uid,"tasks","academyChecklist"),{
+   checks:academyState.checks,
+   exams:academyState.exams,
+   mistakes:academyState.mistakes,
+   updatedAt:serverTimestamp()
   });
-
-  const pct=total?Math.round(doneCount/total*100):0;
-  $("overall").textContent=pct+"%";
-  $("overallBar").style.width=pct+"%";
-
  }catch(e){
   console.error(e);
-  table.innerHTML="<tr><td>현황을 불러오지 못했습니다.</td></tr>";
+  alert("학원 숙제 저장 실패: "+e.message);
  }
 }
+
+function renderAcademy(){
+ if(!currentUser)return;
+
+ document.querySelectorAll("[data-academy-day]").forEach(button=>{
+  button.classList.toggle("active",Number(button.dataset.academyDay)===academySelectedDay);
+ });
+
+ const dayTasks=getAcademyTasks(academySelectedDay);
+ const done=dayTasks.filter(t=>academyState.checks[t.id]).length;
+ const total=dayTasks.length;
+ const percent=total?Math.round(done/total*100):0;
+
+ $("academyPercent").textContent=percent+"%";
+ $("academyDone").textContent=done+" / "+total;
+ $("academyProgressFill").style.width=percent+"%";
+ $("academyProgressText").textContent=
+  percent===100?"오늘 숙제를 전부 완료했어요! 🎉":
+  `전체 ${total}개 중 ${done}개 완료`;
+ $("academyDayDescription").textContent=
+  ({1:"월요일 숙제",3:"수요일 숙제",5:"금요일 숙제"})[academySelectedDay];
+
+ $("academyChecklist").innerHTML=academyBooks
+  .filter(book=>book.days.includes(academySelectedDay))
+  .map(book=>{
+   const bookDone=book.tasks.filter(t=>academyState.checks[t[0]]).length;
+   return `
+    <div class="academy-book">
+     <h3>${escapeHTML(book.name)}</h3>
+     <small>${bookDone} / ${book.tasks.length} 완료</small>
+     <div class="academy-progress">
+      <div class="academy-progress-fill" style="width:${book.tasks.length?bookDone/book.tasks.length*100:0}%"></div>
+     </div>
+     ${book.tasks.map(task=>{
+      const checked=!!academyState.checks[task[0]];
+      return `
+       <label class="academy-check ${checked?"completed":""}">
+        <input type="checkbox" data-academy-check="${task[0]}" ${checked?"checked":""}>
+        <span>${escapeHTML(task[1])}</span>
+       </label>
+      `;
+     }).join("")}
+     <p class="muted" style="font-size:12px;margin-top:12px">${escapeHTML(book.note)}</p>
+    </div>
+   `;
+  }).join("");
+
+ renderAcademyExams();
+ renderAcademyMistakes();
+}
+
+document.querySelectorAll("[data-academy-day]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  academySelectedDay=Number(button.dataset.academyDay);
+  renderAcademy();
+ });
+});
+
+$("academyChecklist").addEventListener("change",async event=>{
+ const checkbox=event.target.closest("[data-academy-check]");
+ if(!checkbox)return;
+ academyState.checks[checkbox.dataset.academyCheck]=checkbox.checked;
+ renderAcademy();
+ await saveAcademyState();
+});
+
+/* 단어 시험 */
+$("academySaveExam").addEventListener("click",async()=>{
+ const type=$("academyExamType").value;
+ const round=Number($("academyExamRound").value);
+ const result=$("academyExamResult").value;
+
+ academyState.exams.unshift({
+  id:crypto.randomUUID(),type,round,result,
+  date:new Date().toLocaleDateString("ko-KR")
+ });
+
+ await saveAcademyState();
+ renderAcademyExams();
+
+ if(result==="fail"){
+  alert("불통과 기록을 저장했어요. 추가 학습과 단어 오답정리 10번씩을 확인하세요.");
+ }else{
+  alert("통과 기록을 저장했어요!");
+ }
+});
+
+function renderAcademyExams(){
+ const list=$("academyExamList");
+ if(!list)return;
+
+ list.innerHTML=academyState.exams.map(exam=>`
+  <div class="item">
+   <strong>${escapeHTML(exam.type)}</strong>
+   <p class="muted">${escapeHTML(exam.date)} · ${exam.round}회</p>
+   <span style="color:${exam.result==="pass"?"#aaa":"#ff7777"}">
+    ${exam.result==="pass"?"통과 ✓":"불통과 - 추가 학습"}
+   </span>
+   <div class="item-actions">
+    <button class="btn-danger" data-delete-exam="${exam.id}">삭제</button>
+   </div>
+  </div>
+ `).join("")||'<div class="empty">시험 기록이 없습니다.</div>';
+
+ list.querySelectorAll("[data-delete-exam]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   if(!confirm("이 시험 기록을 삭제할까요?"))return;
+   academyState.exams=academyState.exams.filter(exam=>exam.id!==button.dataset.deleteExam);
+   await saveAcademyState();
+   renderAcademyExams();
+  });
+ });
+}
+
+/* 오답노트 */
+$("academyAddMistake").addEventListener("click",async()=>{
+ const book=$("academyMistakeBook").value;
+ const question=$("academyMistakeQuestion").value.trim();
+ const reason=$("academyMistakeReason").value.trim();
+
+ if(!question){alert("틀린 문제나 단어를 입력하세요.");return}
+ if(!reason){alert("틀린 이유를 입력하세요.");return}
+
+ academyState.mistakes.unshift({
+  id:crypto.randomUUID(),book,question,reason,
+  date:new Date().toLocaleDateString("ko-KR")
+ });
+
+ $("academyMistakeQuestion").value="";
+ $("academyMistakeReason").value="";
+ await saveAcademyState();
+ renderAcademyMistakes();
+});
+
+function renderAcademyMistakes(){
+ const list=$("academyMistakeList");
+ if(!list)return;
+
+ list.innerHTML=academyState.mistakes.map(mistake=>`
+  <div class="academy-mistake">
+   <strong>${escapeHTML(mistake.book)}</strong>
+   <small style="display:block;margin-top:5px">${escapeHTML(mistake.date)}</small>
+   <p><strong>틀린 내용</strong><br>${escapeHTML(mistake.question)}</p>
+   <p class="muted"><strong>틀린 이유</strong><br>${escapeHTML(mistake.reason)}</p>
+   <button class="btn-danger" data-delete-mistake="${mistake.id}">삭제</button>
+  </div>
+ `).join("")||'<div class="empty">아직 작성한 오답이 없습니다.</div>';
+
+ list.querySelectorAll("[data-delete-mistake]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+   if(!confirm("이 오답을 삭제할까요?"))return;
+   academyState.mistakes=academyState.mistakes.filter(m=>m.id!==button.dataset.deleteMistake);
+   await saveAcademyState();
+   renderAcademyMistakes();
+  });
+ });
+}
+
+/* 수학 문제 생성 */
+$("generateMath").addEventListener("click",()=>{
+ const type=$("mathType").value;
+ let question="",answer=0;
+
+ if(type==="integer"){
+  const a=Math.floor(Math.random()*21)-10;
+  const b=Math.floor(Math.random()*21)-10;
+  const op=["+","-","×"][Math.floor(Math.random()*3)];
+  answer=op==="+"?a+b:op==="-"?a-b:a*b;
+  question=`${a} ${op} ${b} = ?`;
+ }
+ if(type==="equation"){
+  const x=Math.floor(Math.random()*10)+1;
+  const a=Math.floor(Math.random()*5)+1;
+  const b=Math.floor(Math.random()*10)+1;
+  question=`${a}x + ${b} = ${a*x+b} 일 때 x는?`;
+  answer=x;
+ }
+ if(type==="sequence"){
+  const start=Math.floor(Math.random()*10)+1;
+  const step=Math.floor(Math.random()*6)+1;
+  question=`${start}, ${start+step}, ${start+step*2}, ${start+step*3}, ?`;
+  answer=start+step*4;
+ }
+ mathAnswer=answer;
+ $("mathQuestion").textContent=question;
+ $("mathAnswer").value="";
+ $("mathResult").textContent="";
+});
+$("checkMath").addEventListener("click",()=>{
+ if(mathAnswer===null){$("mathResult").textContent="먼저 문제를 생성하세요.";return}
+ $("mathResult").textContent=Number($("mathAnswer").value)===mathAnswer
+  ?"정답입니다! 🎉":"아쉽지만 틀렸어요. 다시 생각해 보세요!";
+});
+
+/* 영어 뉴스 */
+$("loadNews").addEventListener("click",async()=>{
+ const list=$("newsList");
+ list.innerHTML='<div class="empty">뉴스를 불러오는 중...</div>';
+ try{
+  const rss="https://news.google.com/rss/search?q=English+learning&hl=en-US&gl=US&ceid=US:en";
+  const response=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(rss));
+  const data=await response.json();
+  if(!data.items?.length)throw new Error("뉴스가 없습니다.");
+  list.innerHTML=data.items.slice(0,10).map(item=>`
+   <div class="news-item">
+    <a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.title)}</a>
+    <p class="muted">${escapeHTML(item.pubDate||"")}</p>
+   </div>
+  `).join("");
+ }catch(e){
+  list.innerHTML='<div class="empty">뉴스를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>';
+  console.error(e);
+ }
+});
+
+/* 메모 */
+$("saveNote").addEventListener("click",async()=>{
+ const title=$("noteTitle").value.trim();
+ const content=$("noteContent").value.trim();
+ if(!title&&!content){alert("내용을 입력하세요.");return}
+ try{
+  await addDoc(collection(db,"users",currentUser.uid,"notes"),{
+   title:title||"제목 없음",content,createdAt:serverTimestamp()
+  });
+  $("noteTitle").value="";
+  $("noteContent").value="";
+ }catch(e){alert("메모 저장 실패: "+e.message)}
+});
+function renderNotes(){
+ $("notesList").innerHTML=notes.map(note=>`
+  <div class="item">
+   <div class="item-title">${escapeHTML(note.title)}</div>
+   <p class="muted">${escapeHTML(note.content)}</p>
+   <button class="btn-danger" data-delete-note="${note.id}">삭제</button>
+  </div>
+ `).join("")||'<div class="empty">저장된 메모가 없습니다.</div>';
+
+ $("notesList").querySelectorAll("[data-delete-note]").forEach(b=>
+  b.addEventListener("click",async()=>{
+   try{await deleteDoc(doc(db,"users",currentUser.uid,"notes",b.dataset.deleteNote))}
+   catch(e){alert("삭제 실패: "+e.message)}
+  })
+ );
+}
+
+/* 할 일 */
+$("addTask").addEventListener("click",async()=>{
+ const title=$("taskInput").value.trim();
+ const dueDate=$("taskDate").value;
+ if(!title){alert("할 일을 입력하세요.");return}
+ try{
+  await addDoc(collection(db,"users",currentUser.uid,"tasks"),{
+   title,dueDate,done:false,createdAt:serverTimestamp()
+  });
+  $("taskInput").value="";
+  $("taskDate").value="";
+ }catch(e){alert("할 일 추가 실패: "+e.message)}
+});
+async function toggleTask(id,done){
+ try{await updateDoc(doc(db,"users",currentUser.uid,"tasks",id),{done:!done})}
+ catch(e){alert("변경 실패: "+e.message)}
+}
+async function deleteTask(id){
+ try{await deleteDoc(doc(db,"users",currentUser.uid,"tasks",id))}
+ catch(e){alert("삭제 실패: "+e.message)}
+}
+function renderTasks(){
+ $("tasksList").innerHTML=tasks.map(task=>`
+  <div class="item">
+   <div class="item-title ${task.done?"done":""}">${escapeHTML(task.title)}</div>
+   <small>날짜: ${escapeHTML(task.dueDate||"미정")}</small>
+   <div class="item-actions">
+    <button class="btn-secondary" data-task-toggle="${task.id}">${task.done?"완료 취소":"완료 처리"}</button>
+    <button class="btn-danger" data-task-delete="${task.id}">삭제</button>
+   </div>
+  </div>
+ `).join("")||'<div class="empty">등록된 할 일이 없습니다.</div>';
+
+ $("tasksList").querySelectorAll("[data-task-toggle]").forEach(b=>{
+  b.addEventListener("click",()=>{
+   const task=tasks.find(t=>t.id===b.dataset.taskToggle);
+   if(task)toggleTask(task.id,task.done);
+  });
+ });
+ $("tasksList").querySelectorAll("[data-task-delete]").forEach(b=>
+  b.addEventListener("click",()=>deleteTask(b.dataset.taskDelete))
+ );
+}
+
+/* 마인드맵 */
+function renderMindmapList(){
+ if(!currentMindmap&&mindmaps.length){
+  currentMindmap=mindmaps[0];
+  renderCurrentMindmap();
+ }
+}
+$("newMindmap").addEventListener("click",async()=>{
+ const title=$("mindmapTitle").value.trim()||"새 마인드맵";
+ const mode=$("mindmapMode").value;
+ const nodes=[{id:"root",text:title,x:40,y:40,parent:null}];
+ try{
+  const ref=await addDoc(collection(db,"users",currentUser.uid,"mindmaps"),{
+   title,mode,nodes,createdAt:serverTimestamp()
+  });
+  currentMindmap={id:ref.id,title,mode,nodes};
+  renderCurrentMindmap();
+  $("mindmapTitle").value="";
+ }catch(e){alert("마인드맵 생성 실패: "+e.message)}
+});
+$("addMindmapNode").addEventListener("click",async()=>{
+ if(!currentMindmap){alert("먼저 마인드맵을 만들어 주세요.");return}
+ const text=$("mindmapNodeText").value.trim();
+ if(!text)return;
+ const nodes=[...(currentMindmap.nodes||[])];
+ const id=crypto.randomUUID();
+ nodes.push({
+  id,text,
+  x:40+(nodes.length%3)*180,
+  y:140+Math.floor(nodes.length/3)*100,
+  parent:currentMindmap.mode==="tree"?"root":null
+ });
+ currentMindmap.nodes=nodes;
+ $("mindmapNodeText").value="";
+ try{
+  await saveMindmap();
+  renderCurrentMindmap();
+ }catch(e){alert("저장 실패: "+e.message)}
+});
+async function saveMindmap(){
+ if(!currentMindmap)return;
+ await updateDoc(doc(db,"users",currentUser.uid,"mindmaps",currentMindmap.id),{
+  nodes:currentMindmap.nodes,updatedAt:serverTimestamp()
+ });
+}
+function renderCurrentMindmap(){
+ if(!currentMindmap)return;
+ const free=$("mindmapArea"),tree=$("treeArea");
+ free.style.display=currentMindmap.mode==="free"?"block":"none";
+ tree.style.display=currentMindmap.mode==="tree"?"block":"none";
+ if(currentMindmap.mode==="free"){
+  free.innerHTML=(currentMindmap.nodes||[]).map((node,index)=>`
+   <div class="mind-node ${index===0?"main-node":""}" data-node="${node.id}" style="left:${node.x||30}px;top:${node.y||30}px">${escapeHTML(node.text)}</div>
+  `).join("");
+  enableNodeDragging();
+ }else{
+  tree.innerHTML=renderTreeNodes("root",0);
+ }
+}
+function renderTreeNodes(parent,depth){
+ return (currentMindmap.nodes||[]).filter(n=>n.parent===parent).map(node=>`
+  <div class="tree-node" style="margin-left:${depth*20}px">
+   ${escapeHTML(node.text)}
+   ${node.id!=="root"?`<button class="btn-danger" data-remove-node="${node.id}">삭제</button>`:""}
+   ${renderTreeNodes(node.id,depth+1)}
+  </div>
+ `).join("");
+}
+function enableNodeDragging(){
+ document.querySelectorAll(".mind-node").forEach(element=>{
+  let startX=0,startY=0,originX=0,originY=0;
+  element.addEventListener("pointerdown",event=>{
+   const node=currentMindmap.nodes.find(n=>n.id===element.dataset.node);
+   if(!node)return;
+   startX=event.clientX;startY=event.clientY;
+   originX=node.x||30;originY=node.y||30;
+   element.setPointerCapture(event.pointerId);
+   const move=e=>{
+    node.x=Math.max(0,originX+e.clientX-startX);
+    node.y=Math.max(0,originY+e.clientY-startY);
+    element.style.left=node.x+"px";
+    element.style.top=node.y+"px";
+   };
+   const end=()=>{
+    element.removeEventListener("pointermove",move);
+    element.removeEventListener("pointerup",end);
+    saveMindmap().catch(console.error);
+   };
+   element.addEventListener("pointermove",move);
+   element.addEventListener("pointerup",end);
+  });
+ });
+}
+$("treeArea").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-remove-node]");
+ if(!button||!currentMindmap)return;
+ const id=button.dataset.removeNode;
+ currentMindmap.nodes=currentMindmap.nodes.filter(n=>n.id!==id&&n.parent!==id);
+ try{
+  await saveMindmap();
+  renderCurrentMindmap();
+ }catch(e){alert("삭제 실패: "+e.message)}
+});
+
+/* 달력 */
+function renderCalendar(){
+ const year=calendarDate.getFullYear(),month=calendarDate.getMonth();
+ $("calendarTitle").textContent=`${year}년 ${month+1}월`;
+ const firstDay=new Date(year,month,1).getDay();
+ const lastDate=new Date(year,month+1,0).getDate();
+ const today=new Date();
+ const cells=["일","월","화","수","목","금","토"].map(d=>`<div class="calendar-cell"><strong>${d}</strong></div>`);
+ for(let i=0;i<firstDay;i++)cells.push('<div class="calendar-cell"></div>');
+ for(let day=1;day<=lastDate;day++){
+  const date=[year,String(month+1).padStart(2,"0"),String(day).padStart(2,"0")].join("-");
+  const isToday=today.getFullYear()===year&&today.getMonth()===month&&today.getDate()===day;
+  const homework=homeworkItems.filter(h=>h.dueDate===date);
+  const taskItems=tasks.filter(t=>t.dueDate===date);
+  const events=[
+   ...homework.map(h=>"숙제: "+h.title),
+   ...taskItems.map(t=>"할 일: "+t.title)
+  ];
+  cells.push(`
+   <div class="calendar-cell ${isToday?"today":""}">
+    <strong>${day}</strong>
+    ${events.map(event=>`<div class="event">${escapeHTML(event)}</div>`).join("")}
+   </div>
+  `);
+ }
+ $("calendarGrid").innerHTML=cells.join("");
+}
+$("prevMonth").addEventListener("click",()=>{
+ calendarDate.setMonth(calendarDate.getMonth()-1);
+ renderCalendar();
+});
+$("nextMonth").addEventListener("click",()=>{
+ calendarDate.setMonth(calendarDate.getMonth()+1);
+ renderCalendar();
+});
 </script>
 </body>
 </html>

@@ -4,46 +4,112 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // 로그인 확인
     function signedIn() {
       return request.auth != null;
     }
 
+    // 선생님 확인
     function isTeacher() {
       return signedIn()
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        )
         && get(
           /databases/$(database)/documents/users/$(request.auth.uid)
         ).data.role == "teacher";
     }
 
-    match /users/{userId} {
-      allow read: if signedIn();
-      allow create, update, delete: if isTeacher();
+    // 본인 확인
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
     }
 
+    // 사용자 정보
+    match /users/{userId} {
+      allow read: if signedIn();
+
+      // 최초 사용자 문서 생성
+      allow create: if isOwner(userId)
+        && request.resource.data.role == "student";
+
+      // 본인 정보 수정은 역할 변경 불가
+      allow update: if isOwner(userId)
+        && request.resource.data.role == resource.data.role;
+
+      // 사용자 문서 삭제는 허용하지 않음
+      allow delete: if false;
+
+      // 개인 메모
+      match /notes/{noteId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+
+      // 개인 할 일
+      match /tasks/{taskId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+
+      // 개인 마인드맵
+      match /mindmaps/{mindmapId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+    }
+
+    // 숙제
     match /homeworks/{homeworkId} {
       allow read: if signedIn();
+
       allow create: if isTeacher()
         && request.resource.data.keys().hasOnly([
-          "subject", "description", "dueDate",
-          "createdAt", "createdBy"
+          "title",
+          "description",
+          "dueDate",
+          "createdAt",
+          "createdBy"
+        ])
+        && request.resource.data.keys().hasAll([
+          "title",
+          "description",
+          "dueDate",
+          "createdAt",
+          "createdBy"
         ])
         && request.resource.data.createdBy == request.auth.uid;
-      allow update: if isTeacher();
-      allow delete: if isTeacher();
 
+      allow update, delete: if isTeacher();
+
+      // 숙제 완료 상태
       match /completions/{studentUid} {
         allow read: if signedIn();
 
-        allow create, update: if signedIn()
-          && request.auth.uid == studentUid
+        allow create, update: if isOwner(studentUid)
           && request.resource.data.keys().hasOnly([
-            "done", "updatedAt"
+            "done",
+            "updatedAt"
           ])
-          && request.resource.data.done == true;
+          && request.resource.data.done is bool;
 
-        allow delete: if signedIn()
-          && request.auth.uid == studentUid;
+        allow delete: if isOwner(studentUid);
       }
+    }
+
+    // 영어 뉴스
+    match /news/{newsId} {
+      allow read: if signedIn();
+
+      allow create: if isTeacher()
+        && request.resource.data.keys().hasOnly([
+          "title",
+          "url",
+          "summary",
+          "category",
+          "createdAt",
+          "createdBy"
+        ])
+        && request.resource.data.createdBy == request.auth.uid;
+
+      allow update, delete: if isTeacher();
     }
   }
 }

@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f7f5">
+<title>우리 반 학습 허브</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4f6;color:#171717;font:15px/1.6 system-ui,"Noto Sans KR",sans-serif}
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:10px;padding:10px 15px;background:#202020;color:white;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:9px;margin:6px 0 13px;background:white;color:#171717}
+label{display:block;font-size:13px;font-weight:650}
+.container{width:min(100% - 28px,1050px);margin:28px auto 60px}
+.hidden{display:none!important}
+.card{padding:22px;border-radius:17px;margin:16px 0}
+.login-card{max-width:420px;margin:10vh auto;background:white;border:1px solid #e5e5e5}
+h1{font-size:clamp(25px,4vw,34px);margin:0}
+h2{font-size:21px;margin:0 0 14px}
+h3{font-size:17px;margin:0 0 7px}
+p{margin:7px 0}
+.muted{color:#777}.small{font-size:13px}
+.error{color:#d33;min-height:20px}.success{color:#16804c}
+.top,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{margin-bottom:20px}
+.tag{display:inline-block;padding:3px 10px;border-radius:30px;background:#eee;font-size:12px}
+.password-row{display:flex;gap:8px}
+.password-row input{flex:1;min-width:0}
+.secondary{background:#e9e9e9;color:#222}
+.danger{background:#9c3434;color:white}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.nav button{background:#e6e6e6;color:#222}
+.nav button.active{background:#222;color:white}
+.homework{background:#fafafa;border:1px solid #e7e7e7;border-radius:12px;padding:15px;margin:11px 0;color:#222}
+.homework-meta{font-size:13px;color:#777}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.progress{height:9px;background:#e6e6e6;border-radius:30px;overflow:hidden;margin:10px 0}
+.bar{height:100%;width:0;background:#333;transition:width .2s}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:center}
+th:first-child,td:first-child{text-align:left}
+.done{color:#16804c;font-weight:700}.not-done{color:#c33}
+.empty{text-align:center;color:#888;padding:18px}
+.panel{display:none}.panel.active{display:block}
+.homework-panel{background:#fff;color:#171717;border:1px solid #e5e5e5}
+.homework-panel input,.homework-panel textarea{background:#fff;color:#171717}
+.math-panel{background:#101010;color:#f5f5f5;border:1px solid #303030}
+.math-panel .muted{color:#aaa}
+.math-panel input,.math-panel select{background:#202020;color:white;border-color:#444}
+.math-panel label{color:#ddd}
+.math-panel button{background:#eee;color:#111}
+.math-panel button.secondary{background:#333;color:white;border:1px solid #555}
+.math-question{margin:16px 0;padding:20px;border:1px solid #444;border-radius:13px;background:#1b1b1b;font-size:clamp(20px,3vw,27px);font-weight:700}
+.math-explanation{white-space:pre-line;background:#202020;border:1px solid #444;border-radius:11px;padding:13px;margin-top:12px}
+.math-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.news-panel{background:#e9ddc9;color:#493a2b;border:1px solid #d6c6ac}
+.news-panel input,.news-panel textarea,.news-panel select{background:#f8f2e8;color:#493a2b;border-color:#cdbb9e}
+.news-panel button{background:#594936;color:#fff}
+.news-panel button.secondary{background:#d5c4a8;color:#493a2b}
+.news-item{padding:15px;border:1px solid #d2c0a2;background:#f3eadb;border-radius:12px;margin:10px 0}
+.news-item a{color:#493a2b;font-weight:700;text-decoration:none}
+.news-item a:hover{text-decoration:underline}
+.news-meta{font-size:12px;color:#806d54}
+.news-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.news-tabs button{background:#d5c4a8;color:#493a2b}
+.news-tabs button.active{background:#594936;color:white}
+@media(max-width:620px){
+.container{width:calc(100% - 20px);margin:12px auto}
+.card{padding:16px}
+.grid,.math-grid{grid-template-columns:1fr}
+.top{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<section id="loginView" class="card login-card">
+<h1>우리 반 학습 허브</h1>
+<p class="muted">영어 숙제부터 수학, 영어 뉴스까지.</p>
+<label for="loginEmail">이메일</label>
+<input id="loginEmail" type="email" placeholder="이메일 입력" autocomplete="username">
+<label for="loginPassword">비밀번호</label>
+<div class="password-row">
+<input id="loginPassword" type="password" placeholder="비밀번호 입력" autocomplete="current-password">
+<button type="button" class="secondary" id="togglePassword">보기</button>
+</div>
+<button id="loginBtn" style="width:100%">로그인</button>
+<p id="loginError" class="error" role="alert"></p>
+</section>
+
+<main id="appView" class="hidden">
+<header class="top">
+<div>
+<h1>우리 반 학습 허브</h1>
+<p class="muted">안녕하세요, <strong id="welcomeName"></strong>님</p>
+<span id="roleTag" class="tag"></span>
+</div>
+<button id="logoutBtn" class="secondary">로그아웃</button>
+</header>
+
+<nav class="nav">
+<button class="active" data-panel="homeworkPanel">01 영어 숙제</button>
+<button data-panel="mathPanel">02 수학 문제</button>
+<button data-panel="newsPanel">03 영어 뉴스</button>
+</nav>
+
+<!-- 영어 숙제: WHITE -->
+<section id="homeworkPanel" class="panel active">
+<div id="teacherPanel" class="card homework-panel hidden">
+<h2>영어 숙제 등록</h2>
+<label for="subjectInput">숙제 이름</label>
+<input id="subjectInput" placeholder="예: 영어 단어 20개 외우기">
+<label for="dueDateInput">마감일</label>
+<input id="dueDateInput" type="date">
+<label for="descriptionInput">설명</label>
+<textarea id="descriptionInput" placeholder="숙제 설명 (선택)"></textarea>
+<button id="addHomeworkBtn">숙제 추가</button>
+<p id="teacherError" class="error"></p>
+</div>
+
+<div class="card homework-panel">
+<div class="section-head"><h2>오늘의 영어 숙제</h2><span class="muted small">실시간 업데이트</span></div>
+<div id="homeworkList"><p class="empty">숙제를 불러오는 중...</p></div>
+</div>
+
+<div class="card homework-panel">
+<h2>우리 반 전체 현황</h2>
+<p class="muted small">완료 여부는 반 전체에 공개됩니다.</p>
+<h2 id="overall">0%</h2>
+<div class="progress"><div id="overallBar" class="bar"></div></div>
+<div class="table-wrap"><table id="statusTable"></table></div>
+</div>
+</section>
+
+<!-- 수학: BLACK -->
+<section id="mathPanel" class="panel">
+<div class="card math-panel">
+<div class="section-head"><h2>MATH LAB</h2><span class="tag">무료 문제 생성</span></div>
+<p class="muted small">문제는 브라우저에서 자동 생성됩니다. 외부 AI API 비용은 없습니다.</p>
+<div class="math-grid">
+<div>
+<label for="mathTopic">문제 유형</label>
+<select id="mathTopic">
+<option value="integer">정수 계산</option>
+<option value="equation">일차방정식</option>
+<option value="function">일차함수의 기울기</option>
+</select>
+</div>
+<div>
+<label for="mathDifficulty">난이도</label>
+<select id="mathDifficulty">
+<option value="easy">쉬움</option>
+<option value="normal" selected>보통</option>
+<option value="hard">어려움</option>
+</select>
+</div>
+</div>
+<button id="generateMathBtn">새 문제 만들기</button>
+<div id="mathQuestion" class="math-question">새 문제 만들기를 눌러 시작해 봐!</div>
+<label for="mathAnswer">정답</label>
+<input id="mathAnswer" type="number" step="any" placeholder="숫자로 정답 입력" disabled>
+<div class="actions">
+<button id="checkMathBtn" disabled>채점하기</button>
+<button id="mathHintBtn" class="secondary" disabled>힌트</button>
+<button id="mathSolutionBtn" class="secondary" disabled>해설 보기</button>
+</div>
+<p id="mathFeedback" aria-live="polite"></p>
+<div id="mathExplanation" class="math-explanation hidden"></div>
+</div>
+</section>
+
+<!-- 뉴스: BEIGE -->
+<section id="newsPanel" class="panel">
+<div class="card news-panel">
+<div class="section-head">
+<div><h2>NEWS ROOM</h2><p class="news-meta">ENGLISH NEWS & READING</p></div>
+<span class="tag">BEIGE EDITION</span>
+</div>
+
+<div class="news-tabs">
+<button class="active" data-category="WORLD">세계</button>
+<button data-category="SCIENCE">과학</button>
+<button data-category="TECHNOLOGY">기술</button>
+<button data-category="EDUCATION">교육</button>
+</div>
+
+<div class="actions">
+<button id="loadNewsBtn">최신 뉴스 불러오기</button>
+<button id="showSavedNewsBtn" class="secondary">선생님 등록 뉴스</button>
+</div>
+<p class="news-meta">Google News RSS · 기사 제목을 누르면 원문으로 이동합니다.</p>
+<p id="newsMessage" class="news-meta" aria-live="polite"></p>
+<div id="newsList"><p class="empty">최신 뉴스 불러오기를 눌러 주세요.</p></div>
+
+<div id="newsTeacherPanel" class="hidden">
+<hr style="border:0;border-top:1px solid #cdbb9e;margin:22px 0">
+<h3>선생님 뉴스 등록</h3>
+<label for="newsTitle">뉴스 제목</label>
+<input id="newsTitle" placeholder="영어 뉴스 제목">
+<label for="newsUrl">기사 주소</label>
+<input id="newsUrl" type="url" placeholder="https://...">
+<label for="newsSummary">간단한 설명</label>
+<textarea id="newsSummary" placeholder="학생들에게 알려줄 내용"></textarea>
+<label for="newsCategory">분야</label>
+<select id="newsCategory">
+<option value="WORLD">세계</option>
+<option value="SCIENCE">과학</option>
+<option value="TECHNOLOGY">기술</option>
+<option value="EDUCATION">교육</option>
+</select>
+<button id="addNewsBtn">뉴스 등록</button>
+<p id="newsTeacherError" class="error"></p>
+</div>
+</div>
+</section>
+</main>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp,setDoc,query,orderBy} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyDj26eM3Owk8bJTAjDzTz3ZRM1Wcc7B1-s",
+authDomain:"homework-66fc0.firebaseapp.com",
+projectId:"homework-66fc0",
+storageBucket:"homework-66fc0.firebasestorage.app",
+messagingSenderId:"18536770647",
+appId:"1:18536770647:web:31d8f9a6b5523a88864712",
+measurementId:"G-BW41Q7KJJH"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+let currentUser=null,profile=null,homeworkUnsub=null;
+let completionUnsubs=[],homeworkItems=[],completionMap={};
+let currentNewsCategory="WORLD";
+let currentProblem=null;
+
+function showError(id,message=""){$(id).textContent=message}
+function stopListeners(){
+if(homeworkUnsub)homeworkUnsub();
+homeworkUnsub=null;
+completionUnsubs.forEach(unsub=>unsub());
+completionUnsubs=[];
+completionMap={};
+}
+
+document.querySelectorAll("[data-panel]").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll("[data-panel]").forEach(b=>b.classList.remove("active"));
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+button.classList.add("active");
+$(button.dataset.panel).classList.add("active");
+if(button.dataset.panel==="newsPanel")loadSavedNews();
+});
+});
+
+$("togglePassword").addEventListener("click",()=>{
+const input=$("loginPassword"),show=input.type==="password";
+input.type=show?"text":"password";
+$("togglePassword").textContent=show?"숨기기":"보기";
+});
+$("loginBtn").addEventListener("click",async()=>{
+showError("loginError");
+const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+if(!email||!password){showError("loginError","이메일과 비밀번호를 입력해 주세요.");return;}
+$("loginBtn").disabled=true;
+try{await signInWithEmailAndPassword(auth,email,password);}
+catch(error){console.error(error);showError("loginError","로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.");}
+finally{$("loginBtn").disabled=false;}
+});
+$("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+$("loginEmail").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginPassword").focus()});
+$("logoutBtn").addEventListener("click",async()=>{
+try{await signOut(auth)}catch(error){console.error(error);alert("로그아웃에 실패했습니다.")}
+});
+
+onAuthStateChanged(auth,async user=>{
+stopListeners();
+currentUser=user;profile=null;
+if(!user){
+$("appView").classList.add("hidden");
+$("loginView").classList.remove("hidden");
+return;
+}
+const uid=user.uid;
+try{
+const snap=await getDoc(doc(db,"users",uid));
+if(currentUser?.uid!==uid)return;
+if(!snap.exists()){await signOut(auth);showError("loginError","계정 정보가 없습니다. 선생님께 문의하세요.");return;}
+const data=snap.data();
+if(!["teacher","student"].includes(data.role)){await signOut(auth);showError("loginError","계정 권한을 확인할 수 없습니다.");return;}
+profile=data;
+$("loginView").classList.add("hidden");
+$("appView").classList.remove("hidden");
+$("welcomeName").textContent=data.name||"사용자";
+$("roleTag").textContent=data.role==="teacher"?"선생님":"학생";
+$("teacherPanel").classList.toggle("hidden",data.role!=="teacher");
+$("newsTeacherPanel").classList.toggle("hidden",data.role!=="teacher");
+listenHomeworks();
+}catch(error){
+console.error(error);
+if(currentUser?.uid===uid)await signOut(auth);
+showError("loginError","계정 정보를 불러오지 못했습니다. Firestore 규칙을 확인하세요.");
+}
+});
+
+function listenHomeworks(){
+homeworkUnsub=onSnapshot(collection(db,"homeworks"),snapshot=>{
+homeworkItems=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+homeworkItems.sort((a,b)=>(a.dueDate||"").localeCompare(b.dueDate||""));
+renderHomeworks();listenCompletions();
+},error=>{
+console.error(error);
+$("homeworkList").textContent="숙제를 불러오지 못했습니다. Firestore 규칙을 확인하세요.";
+});
+}
+function listenCompletions(){
+completionUnsubs.forEach(unsub=>unsub());
+completionUnsubs=[];completionMap={};
+if(!homeworkItems.length){renderStatus();return;}
+homeworkItems.forEach(item=>{
+const unsub=onSnapshot(collection(db,"homeworks",item.id,"completions"),snapshot=>{
+completionMap[item.id]=new Set(snapshot.docs.filter(d=>d.data().done===true).map(d=>d.id));
+renderHomeworks();renderStatus();
+},error=>console.error("완료 현황 오류:",error));
+completionUnsubs.push(unsub);
+});
+renderStatus();
+}
+function renderHomeworks(){
+const list=$("homeworkList");
+if(!homeworkItems.length){list.innerHTML='<p class="empty">등록된 숙제가 없습니다.</p>';return;}
+list.replaceChildren();
+homeworkItems.forEach(item=>{
+const article=document.createElement("article");article.className="homework";
+const title=document.createElement("h3");title.textContent=item.subject||"이름 없는 숙제";
+const desc=document.createElement("p");desc.textContent=item.description||"설명이 없습니다.";
+const due=document.createElement("p");due.className="homework-meta";due.textContent=`마감일: ${item.dueDate||"없음"}`;
+const actions=document.createElement("div");actions.className="actions";
+article.append(title,desc,due);
+if(profile?.role==="teacher"){
+const edit=document.createElement("button");edit.className="secondary";edit.textContent="수정";edit.addEventListener("click",()=>editHomework(item.id));
+const del=document.createElement("button");del.className="danger";del.textContent="삭제";del.addEventListener("click",()=>removeHomework(item.id));
+actions.append(edit,del);
+}else if(profile?.role==="student"){
+const done=completionMap[item.id]?.has(currentUser.uid)??false;
+const state=document.createElement("span");state.className=done?"done":"not-done";state.textContent=done?"완료했어요 ✓":"아직 완료하지 않았어요";
+const toggle=document.createElement("button");toggle.textContent=done?"완료 취소":"완료하기";toggle.addEventListener("click",()=>toggleCompletion(item.id));
+actions.append(state,toggle);
+}
+article.append(actions);list.append(article);
+});
+}
+async function editHomework(id){
+const item=homeworkItems.find(h=>h.id===id);if(!item)return;
+const subject=prompt("숙제 이름",item.subject||"");if(subject===null)return;
+if(!subject.trim()){alert("숙제 이름을 입력해 주세요.");return;}
+const description=prompt("숙제 설명",item.description||"");if(description===null)return;
+const dueDate=prompt("마감일 (YYYY-MM-DD)",item.dueDate||"");if(dueDate===null)return;
+try{await updateDoc(doc(db,"homeworks",id),{subject:subject.trim(),description:description.trim(),dueDate:dueDate.trim()})}
+catch(error){console.error(error);alert("수정에 실패했습니다. 권한을 확인해 주세요.")}
+}
+async function removeHomework(id){
+if(!confirm("이 숙제를 삭제할까요?"))return;
+try{await deleteDoc(doc(db,"homeworks",id))}
+catch(error){console.error(error);alert("삭제에 실패했습니다. 권한을 확인해 주세요.")}
+}
+async function toggleCompletion(id){
+if(!currentUser)return;
+const ref=doc(db,"homeworks",id,"completions",currentUser.uid);
+try{
+const snap=await getDoc(ref);
+if(snap.exists()&&snap.data().done===true)await deleteDoc(ref);
+else await setDoc(ref,{done:true,updatedAt:serverTimestamp()});
+}catch(error){console.error(error);alert("완료 상태를 변경하지 못했습니다. 권한 설정을 확인하세요.")}
+}
+$("addHomeworkBtn").addEventListener("click",async()=>{
+showError("teacherError");
+const subject=$("subjectInput").value.trim(),description=$("descriptionInput").value.trim(),dueDate=$("dueDateInput").value;
+if(!subject){showError("teacherError","숙제 이름을 입력해 주세요.");return;}
+$("addHomeworkBtn").disabled=true;
+try{
+await addDoc(collection(db,"homeworks"),{subject,description,dueDate,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+$("subjectInput").value="";$("descriptionInput").value="";$("dueDateInput").value="";
+}catch(error){console.error(error);showError("teacherError","숙제 등록에 실패했습니다. 권한을 확인하세요.")}
+finally{$("addHomeworkBtn").disabled=false;}
+});
+
+let statusVersion=0;
+async function renderStatus(){
+const version=++statusVersion,table=$("statusTable");
+try{
+const snapshot=await getDocs(collection(db,"users"));
+if(version!==statusVersion)return;
+const members=snapshot.docs.map(d=>({uid:d.id,...d.data()})).filter(m=>["teacher","student"].includes(m.role));
+const thead=document.createElement("thead"),headRow=document.createElement("tr");
+const first=document.createElement("th");first.textContent="이름";headRow.append(first);
+homeworkItems.forEach(h=>{const th=document.createElement("th");th.textContent=h.subject||"숙제";headRow.append(th)});
+thead.append(headRow);
+const tbody=document.createElement("tbody");
+members.forEach(member=>{
+const row=document.createElement("tr"),name=document.createElement("td");
+name.textContent=`${member.name||"이름 없음"}${member.role==="teacher"?" (선생님)":""}`;row.append(name);
+homeworkItems.forEach(h=>{
+const cell=document.createElement("td"),done=completionMap[h.id]?.has(member.uid)??false;
+cell.textContent=done?"완료":"미완료";cell.className=done?"done":"not-done";row.append(cell);
+});
+tbody.append(row);
+});
+table.replaceChildren(thead,tbody);
+const students=members.filter(m=>m.role==="student"),total=homeworkItems.length*students.length;
+let completed=0;
+homeworkItems.forEach(h=>students.forEach(s=>{if(completionMap[h.id]?.has(s.uid))completed++}));
+const percent=total?Math.round(completed/total*100):0;
+$("overall").textContent=percent+"%";$("overallBar").style.width=percent+"%";
+}catch(error){console.error(error);if(version===statusVersion)table.textContent="현황을 불러오지 못했습니다."}
+}
+
+// 수학 문제 생성
+const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+function signed(n){return n<0?`- ${Math.abs(n)}`:`+ ${n}`}
+function generateProblem(){
+const topic=$("mathTopic").value,difficulty=$("mathDifficulty").value;
+let question,answer,hint,solution;
+if(topic==="integer"){
+const range=difficulty==="easy"?10:difficulty==="normal"?30:100;
+const a=rand(-range,range),b=rand(-range,range),op=Math.random()<.5?"+":"-";
+answer=op==="+"?a+b:a-b;question=`${a} ${op} (${b}) = ?`;
+hint=op==="+"?"두 수의 부호를 먼저 확인해 봐.":"빼기는 뒤 수의 부호를 바꾸어 더하는 것과 같아.";
+solution=`${a} ${op} (${b}) = ${answer}`;
+}else if(topic==="equation"){
+const max=difficulty==="easy"?5:difficulty==="normal"?15:30;
+const x=rand(-max,max),a=rand(1,difficulty==="hard"?9:5),b=rand(-12,12),result=a*x+b;
+answer=x;question=`${a}x ${signed(b)} = ${result} 일 때 x는?`;
+hint="상수항을 반대편으로 옮긴 뒤 x의 계수로 나눠 봐.";
+solution=`${a}x ${signed(b)} = ${result}\n${a}x = ${result-b}\nx = ${x}`;
+}else{
+const max=difficulty==="easy"?5:difficulty==="normal"?10:20;
+const slope=rand(-max,max)||1,intercept=rand(-12,12);
+answer=slope;question=`y = ${slope}x ${signed(intercept)}의 기울기는?`;
+hint="y = ax + b에서 x 앞에 있는 수가 기울기야.";
+solution=`기울기는 x의 계수이므로 ${slope}야.`;
+}
+currentProblem={answer,hint,solution};
+$("mathQuestion").textContent=question;$("mathAnswer").value="";$("mathAnswer").disabled=false;
+$("mathFeedback").textContent="";$("mathFeedback").className="";
+$("mathExplanation").textContent="";$("mathExplanation").classList.add("hidden");
+$("checkMathBtn").disabled=false;$("mathHintBtn").disabled=false;$("mathSolutionBtn").disabled=false;
+}
+$("generateMathBtn").addEventListener("click",generateProblem);
+$("checkMathBtn").addEventListener("click",()=>{
+if(!currentProblem)return;
+const raw=$("mathAnswer").value.trim();
+if(!raw){$("mathFeedback").textContent="정답을 입력해 줘.";return;}
+const answer=Number(raw);
+if(!Number.isFinite(answer)){$("mathFeedback").textContent="숫자로 입력해 줘.";return;}
+if(answer===currentProblem.answer){$("mathFeedback").textContent="정답! 잘 풀었어! 🎉";$("mathFeedback").className="success";}
+else{$("mathFeedback").textContent="아쉽지만 오답이야. 힌트를 보고 다시 도전해 봐.";$("mathFeedback").className="error";}
+});
+$("mathHintBtn").addEventListener("click",()=>{
+if(!currentProblem)return;
+$("mathExplanation").textContent="힌트: "+currentProblem.hint;$("mathExplanation").classList.remove("hidden");
+});
+$("mathSolutionBtn").addEventListener("click",()=>{
+if(!currentProblem)return;
+$("mathExplanation").textContent=currentProblem.solution;$("mathExplanation").classList.remove("hidden");
+});
+
+// Google News RSS - RSS2JSON 공개 변환 서비스 이용
+const newsFeeds={
+WORLD:"https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en",
+SCIENCE:"https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en",
+TECHNOLOGY:"https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en",
+EDUCATION:"https://news.google.com/rss/search?q=education&hl=en-US&gl=US&ceid=US:en"
+};
+document.querySelectorAll("[data-category]").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll("[data-category]").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+currentNewsCategory=button.dataset.category;
+loadGoogleNews();
+});
+});
+function addNewsCard(container,title,url,summary,source){
+const article=document.createElement("article");article.className="news-item";
+const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=title;
+const desc=document.createElement("p");desc.textContent=summary||"기사 원문에서 자세한 내용을 확인하세요.";
+const meta=document.createElement("p");meta.className="news-meta";meta.textContent=source||"Google News";
+article.append(link,desc,meta);container.append(article);
+}
+async function loadGoogleNews(){
+const list=$("newsList");list.replaceChildren();
+$("newsMessage").textContent="최신 뉴스를 불러오는 중...";
+try{
+const feed=encodeURIComponent(newsFeeds[currentNewsCategory]);
+const endpoint="https://api.rss2json.com/v1/api.json?rss_url="+feed;
+const response=await fetch(endpoint);
+if(!response.ok)throw new Error("뉴스 서버 응답 오류");
+const data=await response.json();
+if(data.status!=="ok")throw new Error(data.message||"RSS를 불러오지 못했습니다.");
+const items=(data.items||[]).slice(0,15);
+if(!items.length)throw new Error("표시할 뉴스가 없습니다.");
+items.forEach(item=>addNewsCard(list,item.title,item.link,item.description?.replace(/<[^>]*>/g,"").slice(0,220),item.author||item.pubDate||"Google News"));
+$("newsMessage").textContent=`${items.length}개의 최신 뉴스를 불러왔습니다.`;
+}catch(error){
+console.error(error);
+$("newsMessage").textContent="자동 뉴스 수집에 실패했습니다. 잠시 후 다시 시도하거나 선생님 등록 뉴스를 확인해 주세요.";
+list.innerHTML='<p class="empty">뉴스 RSS 서비스가 일시적으로 응답하지 않을 수 있습니다.</p>';
+}
+}
+$("loadNewsBtn").addEventListener("click",loadGoogleNews);
+
+// 선생님 등록 뉴스
+async function loadSavedNews(){
+const list=$("newsList");list.replaceChildren();
+$("newsMessage").textContent="선생님 등록 뉴스를 불러오는 중...";
+try{
+const snapshot=await getDocs(query(collection(db,"news"),orderBy("createdAt","desc")));
+const items=snapshot.docs.map(d=>({id:d.id,...d.data()})).filter(n=>n.category===currentNewsCategory);
+if(!items.length){list.innerHTML='<p class="empty">이 분야에 등록된 뉴스가 없습니다.</p>';$("newsMessage").textContent="등록된 뉴스가 없습니다.";return;}
+items.forEach(item=>{
+const article=document.createElement("article");article.className="news-item";
+const link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;
+const desc=document.createElement("p");desc.textContent=item.summary||"";
+const meta=document.createElement("p");meta.className="news-meta";meta.textContent="선생님 등록 뉴스";
+article.append(link,desc,meta);
+if(profile?.role==="teacher"){
+const del=document.createElement("button");del.className="secondary";del.textContent="삭제";
+del.addEventListener("click",async()=>{
+if(!confirm("이 뉴스를 삭제할까요?"))return;
+try{await deleteDoc(doc(db,"news",item.id));loadSavedNews();}
+catch(error){console.error(error);alert("삭제에 실패했습니다. Firestore 규칙을 확인하세요.");}
+});
+article.append(del);
+}
+list.append(article);
+});
+$("newsMessage").textContent=`선생님이 등록한 뉴스 ${items.length}개`;
+}catch(error){
+console.error(error);
+$("newsMessage").textContent="뉴스를 불러오지 못했습니다. Firestore 규칙을 확인하세요.";
+}
+}
+$("showSavedNewsBtn").addEventListener("click",loadSavedNews);
+$("addNewsBtn").addEventListener("click",async()=>{
+showError("newsTeacherError");
+const title=$("newsTitle").value.trim(),url=$("newsUrl").value.trim(),summary=$("newsSummary").value.trim(),category=$("newsCategory").value;
+if(!title||!url){showError("newsTeacherError","뉴스 제목과 기사 주소를 입력해 주세요.");return;}
+try{
+new URL(url);
+await addDoc(collection(db,"news"),{title,url,summary,category,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+$("newsTitle").value="";$("newsUrl").value="";$("newsSummary").value="";
+showError("newsTeacherError","뉴스를 등록했습니다.");
+loadSavedNews();
+}catch(error){
+console.error(error);
+showError("newsTeacherError","뉴스 등록에 실패했습니다. 주소와 Firestore 규칙을 확인하세요.");
+}
+});
+</script>
+</body>
+</html>
